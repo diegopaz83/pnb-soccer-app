@@ -1168,13 +1168,12 @@ document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)r
 /* ---------- botón atrás: no salir por error ---------- */
 (function(){let armed=false;const arm=()=>{if(armed)return;try{history.pushState({fb:1},'',location.href);armed=true}catch(e){}};
   const ask=()=>{const el=document.getElementById('exitq');if(el)return;const d=document.createElement('div');d.id='exitq';d.className='exitq';
-    d.innerHTML='<div class="exb"><div class="d" style="font-size:34px">¿SALIR DE FUCHIBOL?</div><p class="muted s" style="margin:8px 0 0">Vuelve a tocar atrás o el botón Salir.</p><div class="exr"><button class="btn gray" id="exStay">Quedarme</button><button class="btn navy" id="exGo">Salir</button></div></div>';
+    d.innerHTML='<div class="exb"><div class="d" style="font-size:34px">¿SALIR DE FUCHIBOL?</div><p class="s" style="margin:8px 0 0;color:#C9D6F2">Para salir, toca <b>atrás</b> otra vez.</p><button class="btn navy" id="exStay">Quedarme en Fuchibol</button></div>';
     document.body.appendChild(d);
     d.querySelector('#exStay').onclick=()=>{d.remove();arm()};
     d.addEventListener('click',e=>{if(e.target===d){d.remove();arm()}});
-    d.querySelector('#exGo').onclick=()=>{d.remove();try{window.close()}catch(e){}setTimeout(()=>history.back(),50)}};
+};
   addEventListener('popstate',()=>{armed=false;
-    if(document.getElementById('exitq')){document.getElementById('exitq').remove();history.back();return}
     if(document.querySelector('.sheet')){close();arm();return}
     if(typeof page!=='undefined'&&page){page=null;render();arm();return}
     ask()});
