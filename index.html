@@ -387,6 +387,9 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 .rate4 button.picked{animation:pick .42s ease-out}.rate4 button.g.picked{box-shadow:0 0 0 3px rgba(61,224,255,.35),0 0 24px rgba(61,224,255,.5)}.rate4 button.b.picked{box-shadow:0 0 0 3px rgba(255,181,71,.35),0 0 24px rgba(255,181,71,.5)}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.quick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:14px;border:1.5px solid rgba(61,224,255,.35);background:rgba(61,224,255,.07);color:#F2F6FF;text-align:left}
 .quick button b{font-size:15px}.quick button span{font-size:12px;color:#93A4C8}.quick button.on{border-color:#3DE0FF;background:rgba(61,224,255,.18)}
+.exitq{position:fixed;inset:0;z-index:90;background:rgba(3,8,20,.7);display:flex;align-items:flex-end;justify-content:center;animation:up .2s ease-out}
+.exitq .exb{width:100%;max-width:480px;background:#0A142E;border-top:1px solid rgba(61,224,255,.3);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.exitq .exr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .aw .sh{width:100%;margin-top:12px;min-height:46px;border-radius:14px;border:1px solid rgba(61,224,255,.4);background:transparent;color:#F2F6FF;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -1162,6 +1165,21 @@ document.addEventListener('keydown',e=>{if($('#galTr')){if(e.key==='ArrowLeft')g
 document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(e.target.id!=='importIn'&&!f.type.startsWith('image/')){toast('Sube una imagen');return}
   if(e.target.id==='importIn'){try{const j=JSON.parse(await f.text());if(j.app!=='fuchibol'||!j.data?.players)throw 0;localStorage.setItem(KEY,JSON.stringify(j.data));location.reload()}catch(err){toast('Ese archivo no es un respaldo de Fuchibol')}return}
   try{if(e.target.id==='proofIn'){pd.proof=await shrink(f,900);drawPay()}if(e.target.id==='photoIn'){syncDraft();draft.foto=await shrink(f,360);const i=S.players.findIndex(p=>p.id===me().id);S.players[i].foto=draft.foto;save();render()}}catch(err){toast('No se pudo leer la imagen')}});
+/* ---------- botón atrás: no salir por error ---------- */
+(function(){let armed=false;const arm=()=>{if(armed)return;try{history.pushState({fb:1},'',location.href);armed=true}catch(e){}};
+  const ask=()=>{const el=document.getElementById('exitq');if(el)return;const d=document.createElement('div');d.id='exitq';d.className='exitq';
+    d.innerHTML='<div class="exb"><div class="d" style="font-size:34px">¿SALIR DE FUCHIBOL?</div><p class="muted s" style="margin:8px 0 0">Vuelve a tocar atrás o el botón Salir.</p><div class="exr"><button class="btn gray" id="exStay">Quedarme</button><button class="btn navy" id="exGo">Salir</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('#exStay').onclick=()=>{d.remove();arm()};
+    d.addEventListener('click',e=>{if(e.target===d){d.remove();arm()}});
+    d.querySelector('#exGo').onclick=()=>{d.remove();try{window.close()}catch(e){}setTimeout(()=>history.back(),50)}};
+  addEventListener('popstate',()=>{armed=false;
+    if(document.getElementById('exitq')){document.getElementById('exitq').remove();history.back();return}
+    if(document.querySelector('.sheet')){close();arm();return}
+    if(typeof page!=='undefined'&&page){page=null;render();arm();return}
+    ask()});
+  addEventListener('load',()=>setTimeout(arm,300));if(document.readyState==='complete')setTimeout(arm,300)})();
+
 render();
 }
 
