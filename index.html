@@ -678,16 +678,17 @@ async function sheetShare(kind,m){shareBlob=null;const title={board:'COMPARTIR P
   shareName=`fuchibol-${kind==='board'?'pizarra':kind==='result'?'resultado':'convocatoria'}-${m.fecha}.png`;
   sheet(`<h2>${title}</h2><div class="shprev" id="shprev"><span class="muted s">Generando imagen…</span></div>
   <button class="btn navy" data-act="shareimg" id="shbtn" disabled>Compartir imagen</button>
-  <a class="btn gray" id="shdl" download="${shareName}" style="display:none">Descargar imagen</a>
+  <button class="btn gray" id="shdl" data-act="dlimg" style="display:none">Descargar imagen</button>
   <button class="btn gray" data-act="copy" data-t="${esc(shareTxt)}" data-msg="Texto y link copiados">Copiar texto y link</button>
   <p class="xs muted" style="margin:8px 0 0">Elige WhatsApp y el grupo. Si la imagen llega sin el texto, pega el texto copiado.</p>`);
   try{const cv=await(kind==='result'?imgResult(m):imgBoard(m,kind==='conv'));shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));
-    const u=URL.createObjectURL(shareBlob);const pv=$('#shprev');if(!pv)return;pv.innerHTML=`<img src="${u}" alt="Vista previa">`;$('#shbtn').disabled=false;const dl=$('#shdl');dl.href=u;
-    if(!canShareFiles())dl.style.display='flex'}catch(e){const pv=$('#shprev');if(pv)pv.innerHTML='<span class="muted s">No se pudo generar la imagen.</span>'}}
+    const u=URL.createObjectURL(shareBlob);const pv=$('#shprev');if(!pv)return;pv.innerHTML=`<img src="${u}" alt="Vista previa">`;$('#shbtn').disabled=false;$('#shdl').style.display='flex'}catch(e){const pv=$('#shprev');if(pv)pv.innerHTML='<span class="muted s">No se pudo generar la imagen.</span>'}}
 const canShareFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})}catch(e){return false}};
 async function doShare(){if(!shareBlob)return;const f=new File([shareBlob],shareName,{type:'image/png'});
   if(canShareFiles()){try{await navigator.share({files:[f],text:shareTxt});return}catch(e){if(e.name==='AbortError')return}}
-  const a=$('#shdl');a.style.display='flex';a.click();toast('Imagen descargada. Súbela al grupo y pega el texto.')}
+  await saveFile(shareBlob,shareName,'Imagen descargada. Súbela al grupo y pega el texto.')}
+async function saveFile(blob,name,msg){try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){try{await dl.save({filename:name,data:blob});toast(msg||'Descargado')}catch(e){if(e?.code!=='declined')toast('No se pudo descargar aquí. Ábrelo en el navegador.')}return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast(msg||'Descargado')}
 function resultText(m){const s=score(m),mv=postOpen(m)?mvpOf(m):null;return`#TERCER TIEMPO · ${dLong(m.fecha)}\nNegro ${s.N} – ${s.B} Blanco · ${s.N===s.B?'Empate':'Ganó '+(s.N>s.B?'Negro':'Blanco')}${mv?`\nMVP: ${first(pl(mv.pid))} (${mv.tag})`:''}\n\nVer y votar: ${matchUrl(m)}`}
 
 function render(){
@@ -1121,7 +1122,8 @@ document.addEventListener('click',async e=>{
       m.llamados=[...new Set([...(m.llamados||[]),...ids])];ids.forEach(i=>logC(m,i,'llamado','admin'));save();close();render();toast(ids.length+' llamado'+(ids.length>1?'s':''));break}
     case'clog':{const m=S.matches.find(x=>x.id===t.dataset.m),lg=(m.log||[]).slice().reverse();
       sheet(`<h2>HISTORIAL</h2><p class="muted s" style="margin:4px 0 0">Cada respuesta y quién la registró.</p>${lg.length?lg.map(x=>`<div class="lgr"><b>${esc(first(pl(x.id)))}</b><span>${ST_LBL[x.to]}</span><small>${x.via==='admin'?'por '+esc(first(pl(x.by))):'desde la app'} · ${new Date(x.at).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small></div>`).join(''):'<p class="muted s">Todavía no hay cambios.</p>'}`);break}
-    case'exportjson':{const b=new Blob([JSON.stringify({app:'fuchibol',version:KEY,exportado:new Date().toISOString(),data:S},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fuchibol-respaldo-'+localISO()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Respaldo descargado');break}
+    case'exportjson':{const b=new Blob([JSON.stringify({app:'fuchibol',version:KEY,exportado:new Date().toISOString(),data:S},null,2)],{type:'application/json'});saveFile(b,'fuchibol-respaldo-'+localISO()+'.json','Respaldo descargado');break}
+    case'dlimg':if(shareBlob)saveFile(shareBlob,shareName,'Imagen descargada');break;
     case'resetdemo':{sheet(`<h2>¿REINICIAR?</h2><p class="muted s">Se borran los datos de este celular y vuelven los de prueba.</p><button class="btn navy" data-act="resetok">Sí, reiniciar</button><button class="btn gray" data-act="bg">Cancelar</button>`);break}
     case'resetok':localStorage.removeItem(KEY);location.reload();break;
     case'shr':{const m=S.matches.find(x=>x.id===(id||boardM));if(m)sheetShare(t.dataset.k,m);break}
