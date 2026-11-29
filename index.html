@@ -405,8 +405,12 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v17';
-const CUPO={'5 vs 5':14,'7 vs 7':18};
+const KEY='fuchibol_club_v18';
+const CUPO={'5 vs 5':12,'7 vs 7':16};
+const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
+const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const nextDow=(dow,minDays=2)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+minDays);while(dow!=null&&d.getDay()!==Number(dow))d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ROL={ARQ:'Arquero',DEF:'Defensa',MED:'Medio',DEL:'Delantero'};
 const PIE=['Diestro','Zurdo','Ambidiestro'];
 const TEAM={N:'Negro',B:'Blanco'};
@@ -472,16 +476,17 @@ const DEMO_PROOF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http
 function seed(){
   const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel S','daniel@fuchibol.co','DEL',11,'Diestro',0,'B'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N']]
     .map(([nombre,email,rol,dorsal,pie,admin,equipo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo}));
-  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',valor:140000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:''}];
+  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://share.google/HcklriMs3NSJvLpkH'},
+    {id:'c2',nombre:'La Bocana',direccion:'',formato:'7 vs 7',cupo:16,dia:3,hora:'19:00',valor:140000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://www.google.com/maps/search/?api=1&query=La%20Bocana%20Canchas%20de%20F%C3%BAtbol%20Cali'}];
   const all=P.map(p=>p.id),tm=id=>P.find(p=>p.id===id).equipo;
   const hist=[['2026-11-02',[2,3],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']],['2026-11-09',[5,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p11']],['2026-11-16',[3,3],['p0','p1','p2','p3','p4','p5','p6','p7','p9','p10','p11']],['2026-11-23',[3,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']]];
   const shN=['p3','p9','p7','p5'],shB=['p6','p4','p1','p8'],matches=[];
   hist.forEach(([fecha,[a,b],conv],k)=>{const goals=[];for(let i=0;i<a;i++)goals.push({id:uid(),playerId:shN[(k+Math.floor(i/2))%4],team:'N'});for(let i=0;i<b;i++)goals.push({id:uid(),playerId:shB[(k+Math.floor(i/2))%4],team:'B'});
-    const m={id:'m'+k,fecha,hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:cuotaCalc(140000,conv.length),convocados:conv,estado:'finalizado',goals,board:{}};conv.forEach(id=>m.board[id]={team:tm(id)});autoBoard(m,P);matches.push(m)});
+    const m={id:'m'+k,fecha,hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:12,cuota:cuotaCalc(110000,conv.length),convocados:conv,estado:'finalizado',goals,board:{}};conv.forEach(id=>m.board[id]={team:tm(id)});autoBoard(m,P);matches.push(m)});
   const conv=['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9'];
-  const nx={id:'mx',fecha:'2026-11-30',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:0,convocados:conv,llamados:all,nov:[],estado:'abierta',goals:[],board:{},by:'p1',log:conv.map((id,k)=>({at:Date.parse('2026-11-29T15:00:00-05:00')+k*6e4,by:id,id,to:'va',via:'app'}))};
+  const nx={id:'mx',fecha:'2026-11-30',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:12,cuota:0,convocados:conv,llamados:all,nov:[],estado:'abierta',goals:[],board:{},by:'p1',log:conv.map((id,k)=>({at:Date.parse('2026-11-29T15:00:00-05:00')+k*6e4,by:id,id,to:'va',via:'app'}))};
   conv.forEach(id=>nx.board[id]={team:tm(id)});autoBoard(nx,P);matches.push(nx);
-  const nz={id:'mz',fecha:'2026-12-07',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:0,convocados:['p1','p2'],llamados:all,nov:[],estado:'abierta',goals:[],board:{p1:{team:'B'},p2:{team:'B'}},by:'p1',log:[]};autoBoard(nz,P);matches.push(nz);
+  const nz={id:'mz',fecha:'2026-12-02',hora:'19:00',canchaId:'c2',fmt:'7 vs 7',cupo:16,cuota:0,convocados:['p1','p2'],llamados:all,nov:[],estado:'abierta',goals:[],board:{p1:{team:'B'},p2:{team:'B'}},by:'p1',log:[]};autoBoard(nz,P);matches.push(nz);
   const pays=[];
   matches.filter(m=>m.estado==='finalizado').forEach(m=>{const pend=m.fecha==='2026-11-23'?['p3','p8','p10']:[];const pay=m.convocados.filter(x=>!pend.includes(x));for(let i=0;i<pay.length;i+=3){const cv=pay.slice(i,i+3);pays.push({id:uid(),matchId:m.id,payerId:cv[0],cubre:cv,monto:m.cuota*cv.length,proof:SAMPLE,ts:dt(m.fecha).getTime()+864e5,estado:'verificado'})}});
   const lastM=matches.filter(m=>m.estado==='finalizado').pop(),isGK=id=>P.find(p=>p.id===id).rol==='ARQ';
@@ -572,7 +577,7 @@ const callStatus=m=>{if(!m.llamados)return'';const nv=m.nov||[],sr=m.llamados.fi
   return`<div class="cs">${grp('Van',m.convocados,'v')}${esp(m).length?grp('En espera',esp(m).map(x=>x.id),'e'):''}${grp('No van',nv,'n')}${grp('Sin responder',sr2,'s')}</div><p class="xs muted" style="margin:6px 0 0">Toca un nombre para marcar lo que te respondió por WhatsApp.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn sm gray" data-act="callmore" data-m="${m.id}">Llamar a más</button><button class="btn sm gray" data-act="clog" data-m="${m.id}">Historial · ${(m.log||[]).length}</button></div>`};
 const localISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hoyMatch=y=>{if(visor())return null;const k=localISO();return S.matches.find(m=>m.fecha===k&&m.estado!=='finalizado'&&m.convocados.includes(y.id)&&!(S.hoySeen||{})[m.id+y.id])||null};
-const mapsUrl=c=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.nombre,c.direccion,/cali/i.test(c.direccion||'')?'':'Cali'].filter(Boolean).join(', '));
+const mapsUrl=c=>/^https:\/\//.test(c.mapa||'')?c.mapa:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.nombre,c.direccion,/cali/i.test(c.direccion||'')?'':'Cali'].filter(Boolean).join(', '));
 const pendingCall=()=>{const y=me();if(!y||visor()||y.invitado)return null;return upcoming().find(m=>m.estado==='abierta'&&(m.llamados||[]).includes(y.id)&&!m.convocados.includes(y.id)&&!(m.nov||[]).includes(y.id)&&m.by!==y.id&&inEsp(m,y.id)<0)||null};
 let callTeam=null;
 function showCall(){const el=$('#call'),y0=me(),up=y0&&S.matches.find(x=>x.estado!=='finalizado'&&x.subio?.[y0.id]);
@@ -865,7 +870,7 @@ function vYo(){
 
 function vAdmin(){
   return `<section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:40% 55%"><div class="in">${topbar()}<h1 class="d" style="font-size:36px;margin-top:40px">ADMINISTRAR</h1></div></section>
-  <section class="card"><h3>Canchas <button class="btn sm navy" data-act="cancha">+ Nueva</button></h3>${S.canchas.map(c=>`<button class="li" data-act="cancha" data-id="${c.id}"><div class="nm">${esc(c.nombre)}<small>${esc(c.formato)} · hasta ${CUPO[c.formato]} · ${cop(c.valor)}</small></div><span class="muted">›</span></button>`).join('')}</section>
+  <section class="card"><h3>Canchas <button class="btn sm navy" data-act="cancha">+ Nueva</button></h3>${S.canchas.map(c=>`<button class="li" data-act="cancha" data-id="${c.id}"><div class="nm">${esc(c.nombre)}<small>${esc(c.formato)} · hasta ${cupoDe(c)} · ${cop(c.valor)}${c.dia!=null?' · '+diaPl(c.dia)+' '+fTime(c.hora||'19:00'):''}</small></div><span class="muted">›</span></button>`).join('')}</section>
   <section class="card"><h3>Partidos <button class="btn sm navy" data-act="newm">+ Nuevo</button></h3>${[...S.matches].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,8).map(m=>{const s=score(m);return`<button class="li" data-act="score" data-id="${m.id}"><div class="nm">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))}<small>${esc(cancha(m).nombre)} · ${m.convocados.length}/${m.cupo} · ${m.estado==='finalizado'?`Final ${s.N}-${s.B}`:m.estado==='abierta'?'Convocatoria abierta':'Cerrada · cuota '+cop(m.cuota)}</small></div><span class="muted">›</span></button>`}).join('')}</section>
   <section class="card"><h3>Torneos <button class="btn sm navy" data-act="newt">+ Nuevo</button></h3>${S.torneos.map(t=>`<div class="li"><div class="nm">${esc(t.nombre)}<small>Desde ${esc(fDM(t.inicio))} · ${t.semanas} semanas</small></div></div>`).join('')||'<div class="empty">Sin torneos.</div>'}</section>
   <section class="card"><h3>Administradores</h3>${S.players.filter(p=>!p.invitado).map(p=>`<div class="li">${av(p)}<div class="nm">${esc(p.nombre)}<small>${esc(p.email)}</small></div>${p.id!==me().id?`<button class="btn sm ${p.admin?'bad':'gray'}" data-act="tadmin" data-id="${p.id}">${p.admin?'Quitar':'Hacer admin'}</button>`:'<span class="tag ok">Tú</span>'}</div>`).join('')}</section>
@@ -973,7 +978,10 @@ function sheetCancha(id){const c=S.canchas.find(x=>x.id===id)||{id:'',nombre:'',
   const f=(k,l,ph='',ex='')=>`<label class="f">${l}<input class="i" id="c-${k}" type="text" value="${esc(c[k]||'')}" placeholder="${ph}" ${ex}></label>`;
   sheet(`<h2>${id?'EDITAR':'NUEVA'} CANCHA</h2>
   <div class="fsec">La cancha</div>${f('nombre','Nombre','Ej. Sintética El Ingenio')}${f('direccion','Dirección','Ej. Cra. 98 # 45-20')}
-  <label class="f">Formato</label><div class="opts" id="c-fmt" style="grid-template-columns:1fr 1fr">${Object.entries(CUPO).map(([k,v])=>`<button class="${c.formato===k?'on':''}" data-act="fmt" data-v="${k}">${k} · hasta ${v}</button>`).join('')}</div>
+  <label class="f">Formato</label><div class="opts" id="c-fmt" style="grid-template-columns:1fr 1fr">${Object.entries(CUPO).map(([k,v])=>`<button class="${c.formato===k?'on':''}" data-act="fmt" data-v="${k}">${k}</button>`).join('')}</div>
+  <label class="f">Máximo de convocados<input class="i" id="c-cupo" type="text" inputmode="numeric" value="${esc(String(c.cupo||CUPO[c.formato]||''))}" placeholder="12"></label>
+  <label class="f">Día y hora habituales</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><select class="i" id="c-dia"><option value="">Sin día fijo</option>${DIAS.map((d,i)=>`<option value="${i}" ${String(c.dia)===String(i)?'selected':''}>${d}</option>`).join('')}</select><select class="i" id="c-hora">${HORAS.map(([v,l])=>`<option value="${v}" ${(c.hora||'19:00')===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  ${f('mapa','Link de Google Maps','Pega el link de compartir de la cancha','autocomplete="off" autocapitalize="off" inputmode="url"')}
   <div class="fsec">Valor</div>
   <label class="f">Valor de la cancha<input class="i money" id="c-valor" type="text" inputmode="numeric" autocomplete="off" value="${c.valor?cop(c.valor):''}" placeholder="$270.000"></label>
   <p class="muted s" id="c-hint" style="margin:6px 0 0">${cuotaHint(c.valor,c.formato)}</p>
@@ -984,7 +992,7 @@ function sheetCancha(id){const c=S.canchas.find(x=>x.id===id)||{id:'',nombre:'',
   <div class="fsec">Extra</div>${f('notas','Notas','Parqueadero, número de cancha…')}
   <div class="fsave"><button class="btn navy" data-act="savecancha" data-id="${esc(c.id)}">${id?'Guardar cambios':'Crear cancha'}</button></div>`);
 }
-const cuotaHint=(v,fmt)=>{v=Number(v)||0;const n=CUPO[fmt]||18;return v?`Con ${n} confirmados la cuota sería ${cop(Math.ceil(v/n/100)*100)}. Se fija al cerrar la convocatoria.`:'La cuota se calcula al cerrar cada convocatoria: valor ÷ confirmados.'};
+const cuotaHint=(v,fmt)=>{v=Number(v)||0;const n=Number(($('#c-cupo')||{}).value)||CUPO[fmt]||16;return v?`Con ${n} confirmados la cuota sería ${cop(Math.ceil(v/n/100)*100)}. Se fija al cerrar la convocatoria.`:'La cuota se calcula al cerrar cada convocatoria: valor ÷ confirmados.'};
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='c-valor'){const d=t.value.replace(/\D/g,'').slice(0,9);t.value=d?cop(Number(d)):'';const h=$('#c-hint');if(h)h.textContent=cuotaHint(d,$('#c-fmt .on')?.dataset.v)}
   if(t.id==='c-nequi'){const d=t.value.replace(/\D/g,'').slice(0,10);t.value=d.replace(/(\d{3})(\d{1,3})?(\d{1,4})?/,(m,a,b,c)=>[a,b,c].filter(Boolean).join(' '))}
   if(t.classList.contains('i'))t.classList.remove('err')});
@@ -1086,13 +1094,13 @@ document.addEventListener('click',async e=>{
     case'savecancha':{const g=k=>$('#c-'+k).value.trim(),val=Number(g('valor').replace(/\D/g,'')),nq=g('nequi').replace(/\D/g,''),bad=[];
       if(!g('nombre'))bad.push('nombre');if(!val)bad.push('valor');if(!g('llave')&&!nq){bad.push('llave','nequi')}if(nq&&nq.length!==10)bad.push('nequi');
       if(bad.length){bad.forEach(k=>$('#c-'+k).classList.add('err'));$('#c-'+bad[0]).scrollIntoView({behavior:'smooth',block:'center'});toast(bad[0]==='nequi'&&nq?'El Nequi debe tener 10 dígitos':bad[0]==='llave'?'Pon la llave Bre-B o el Nequi':'Falta '+(bad[0]==='nombre'?'el nombre':'el valor'));return}
-      const c={id:id||'c'+uid(),nombre:g('nombre'),direccion:g('direccion'),formato:$('#c-fmt .on')?.dataset.v||'7 vs 7',valor:val,llave:g('llave').replace(/\s/g,''),nequi:nq,titular:g('titular'),notas:g('notas')};
+      const c={id:id||'c'+uid(),nombre:g('nombre'),direccion:g('direccion'),formato:$('#c-fmt .on')?.dataset.v||'7 vs 7',valor:val,llave:g('llave').replace(/\s/g,''),nequi:nq,titular:g('titular'),notas:g('notas'),cupo:Number(g('cupo').replace(/\D/g,''))||null,dia:$('#c-dia').value===''?null:Number($('#c-dia').value),hora:$('#c-hora').value,mapa:/^https:\/\//.test(g('mapa'))?g('mapa'):''};
       const i=S.canchas.findIndex(x=>x.id===c.id);i>=0?S.canchas[i]=c:S.canchas.push(c);save();close();render();toast('Cancha guardada');break}
-    case'newm':{if(!S.canchas.length){toast('Primero crea una cancha');return}const d=addDays(new Date().toISOString().slice(0,10),7);
+    case'newm':{if(!S.canchas.length){toast('Primero crea una cancha');return}const c0=S.canchas[0],d=nextDow(c0.dia);
       sheet(`<h2>LANZAR CONVOCATORIA</h2><p class="muted s" style="margin:4px 0 0">La gente confirma con "Yo voy" hasta un día antes. Ahí se cierra y se calcula la cuota.</p>
-      <label class="f">Cancha</label><div class="opts" id="n-c">${S.canchas.map((c,i)=>`<button class="${i===0?'on':''}" data-act="opt" data-v="${c.id}" style="text-align:left;padding:10px 14px;min-height:56px">${esc(c.nombre)}<span class="xs" style="display:block;font-weight:500;opacity:.8">${esc(c.formato)} · hasta ${CUPO[c.formato]} · ${cop(c.valor)}</span></button>`).join('')}</div>
+      <label class="f">Cancha</label><div class="opts" id="n-c">${S.canchas.map((c,i)=>`<button class="${i===0?'on':''}" data-act="ncancha" data-v="${c.id}" style="text-align:left;padding:10px 14px;min-height:56px">${esc(c.nombre)}<span class="xs" style="display:block;font-weight:500;opacity:.8">${esc(c.formato)} · hasta ${cupoDe(c)} · ${cop(c.valor)}${c.dia!=null?' · '+diaPl(c.dia)+' '+fTime(c.hora||'19:00'):''}</span></button>`).join('')}</div>
       <label class="f">Fecha<input class="i" id="n-f" type="date" value="${d}"></label>
-      <label class="f">Hora</label><div class="opts" id="n-h" style="grid-template-columns:1fr 1fr">${HORAS.map(([v,l],i)=>`<button class="${i===1?'on':''}" data-act="opt" data-v="${v}">${l}</button>`).join('')}</div>
+      <label class="f">Hora</label><div class="opts" id="n-h" style="grid-template-columns:1fr 1fr">${HORAS.map(([v,l])=>`<button class="${v===(c0.hora||'19:00')?'on':''}" data-act="opt" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="fsec">¿A quién llamas? <small id="n-cnt">${S.players.filter(p=>!p.invitado).length} jugadores</small></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="chipb" data-act="callall" data-v="1">Todos</button><button class="chipb" data-act="callall" data-v="0">Ninguno</button></div>
       <div class="callgrid" id="n-p">${S.players.filter(p=>!p.invitado).map(p=>`<button class="on" data-act="callp" data-id="${p.id}">${av(p,'sm')}<span>${esc(first(p))}</span></button>`).join('')}</div>
@@ -1129,8 +1137,9 @@ document.addEventListener('click',async e=>{
     case'callno':{const m=S.matches.find(x=>x.id===t.dataset.m),y=me().id;setResp(m,y,'nova','app');callTeam=null;save();render();toast('Anotado: no vas. Si cambias de idea, toca "Yo voy".');break}
     case'callp':t.classList.toggle('on');{const n=document.querySelectorAll('#n-p .on').length;$('#n-cnt').textContent=n+' jugador'+(n===1?'':'es')}break;
     case'callall':document.querySelectorAll('#n-p button').forEach(b=>b.classList.toggle('on',t.dataset.v==='1'));{const n=document.querySelectorAll('#n-p .on').length;$('#n-cnt').textContent=n+' jugador'+(n===1?'':'es')}break;
+    case'ncancha':{t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const c=S.canchas.find(x=>x.id===t.dataset.v);if(c?.dia!=null)$('#n-f').value=nextDow(c.dia);if(c?.hora)document.querySelectorAll('#n-h button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.hora));break}
     case'createm':{const c=S.canchas.find(x=>x.id===$('#n-c .on')?.dataset.v);const f=$('#n-f').value;if(!c||!f){toast('Elige cancha y fecha');return}
-      const m={id:'m'+uid(),fecha:f,hora:$('#n-h .on')?.dataset.v||'20:00',canchaId:c.id,fmt:c.formato,cupo:CUPO[c.formato],cuota:0,convocados:[],llamados:[...document.querySelectorAll('#n-p .on')].map(b=>b.dataset.id),nov:[],by:me().id,estado:'abierta',goals:[],board:{}};
+      const m={id:'m'+uid(),fecha:f,hora:$('#n-h .on')?.dataset.v||'20:00',canchaId:c.id,fmt:c.formato,cupo:cupoDe(c),cuota:0,convocados:[],llamados:[...document.querySelectorAll('#n-p .on')].map(b=>b.dataset.id),nov:[],by:me().id,estado:'abierta',goals:[],board:{}};
       if(!m.llamados.length){toast('Elige al menos a un jugador');return}
       if(cierreDe(m)<=new Date()){toast('La fecha debe ser al menos en 2 días');return}
       S.matches.push(m);curMatch=m.id;save();page=null;tab='inicio';render();
