@@ -546,8 +546,8 @@ const topTag=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
 function av(p,cls=''){if(!p)return`<span class="av ${cls}">?</span>`;const f=img(p.foto);return f?`<img class="av ${cls}" src="${f}" alt="">`:`<span class="av ${cls}">${esc(ini(p.nombre))}</span>`}
 const nowTxt=()=>{const d=new Date();return 'Hoy · '+d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')+' · '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}).replace(/\s?a\.?\s?m\.?/i,' am').replace(/\s?p\.?\s?m\.?/i,' pm')};
 setInterval(()=>document.querySelectorAll('.now').forEach(e=>e.textContent=nowTxt()),30000);
-const crest=s=>`<svg width="${s}" height="${Math.round(s*74/64)}" aria-hidden="true"><use href="#crest"/></svg>`;
-function topbar(){const m=me(),d=myDebt();return`<div class="top">${crest(28)}<span style="display:flex;flex-direction:column;line-height:1"><span class="d brand">FUCHIBOL</span>${isAdmin()?'<span class="admbadge" style="margin-top:4px;align-self:flex-start">ADMIN</span>':''}<span class="now" style="font-size:11px;font-weight:700;color:#DCE3F2;margin-top:3px;white-space:nowrap">${nowTxt()}</span></span><span class="sp"></span>${d?`<button class="debt" data-act="paynow" data-id="${d.id}"><i></i>Pagar ${cop(cuota(d))}</button>`:''}${m?`<button data-act="tab" data-v="yo" aria-label="Mi perfil">${av(m,'sky')}</button>`:`<button class="ghostbtn" data-act="logout"><svg width="16" height="16"><use href="#i-out"/></svg>Salir</button>`}</div>`}
+const crest=s=>`<img src="img/logo.png" alt="Fuchibol" width="${s}" height="${Math.round(s*351/300)}" style="display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))">`;
+function topbar(){const m=me(),d=myDebt();return`<div class="top">${crest(34)}<span style="display:flex;flex-direction:column;line-height:1"><span class="d brand">FUCHIBOL</span>${isAdmin()?'<span class="admbadge" style="margin-top:4px;align-self:flex-start">ADMIN</span>':''}<span class="now" style="font-size:11px;font-weight:700;color:#DCE3F2;margin-top:3px;white-space:nowrap">${nowTxt()}</span></span><span class="sp"></span>${d?`<button class="debt" data-act="paynow" data-id="${d.id}"><i></i>Pagar ${cop(cuota(d))}</button>`:''}${m?`<button data-act="tab" data-v="yo" aria-label="Mi perfil">${av(m,'sky')}</button>`:`<button class="ghostbtn" data-act="logout"><svg width="16" height="16"><use href="#i-out"/></svg>Salir</button>`}</div>`}
 
 /* ---------- render ---------- */
 const teamOf=(m,id)=>m.board?.[id]?.team||pl(id)?.equipo||'N';
@@ -628,7 +628,8 @@ const F={d:s=>`${s}px Anton, Impact, sans-serif`,t:(s,w=700)=>`${w} ${s}px Inter
 const C_={bg:'#060D1E',navy:'#0A142E',ink:'#F2F6FF',mute:'#93A4C8',neon:'#3DE0FF',sol:'#FFB547',line:'rgba(255,255,255,.12)'};
 const dLong=d=>dt(d).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').toUpperCase();
 async function canvasBase(h=1350){try{await document.fonts?.ready}catch(e){}const cv=document.createElement('canvas');cv.width=1080;cv.height=h;const c=cv.getContext('2d');c.fillStyle=C_.bg;c.fillRect(0,0,1080,h);return{cv,c}}
-function footer(c,h){c.fillStyle=C_.line;c.fillRect(60,h-92,960,2);c.font=F.d(34);c.fillStyle=C_.ink;c.textAlign='left';c.fillText('FUCHIBOL',60,h-40);c.font=F.t(22,500);c.fillStyle=C_.mute;c.textAlign='right';c.fillText(APP_URL.replace('https://',''),1020,h-44);c.textAlign='left'}
+const LOGOI=new Image();LOGOI.src='img/logo.png';
+function footer(c,h){c.fillStyle=C_.line;c.fillRect(60,h-92,960,2);c.textAlign='left';if(LOGOI.complete&&LOGOI.naturalWidth){c.drawImage(LOGOI,60,h-84,60,70);c.font=F.d(34);c.fillStyle=C_.ink;c.fillText('FUCHIBOL',134,h-38)}else{c.font=F.d(34);c.fillStyle=C_.ink;c.fillText('FUCHIBOL',60,h-40)}c.font=F.t(22,500);c.fillStyle=C_.mute;c.textAlign='right';c.fillText(APP_URL.replace('https://',''),1020,h-44);c.textAlign='left'}
 function token(c,p,team,cx,cy,r,goals,ball){
   c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle=team==='N'?'#111':'#fff';c.fill();c.lineWidth=4;c.strokeStyle=team==='N'?'#fff':'#0B1736';c.stroke();
   c.fillStyle=team==='N'?'#fff':'#0B1736';c.font=F.d(Math.round(r*.8));c.textAlign='center';c.textBaseline='middle';c.fillText(String(p.dorsal||ini(p.nombre)),cx,cy+2);
@@ -853,7 +854,7 @@ function vYo(){
   const p=me();if(!p)return'';if(!draft||draft.id!==p.id)draft={...p};const d=draft,s=stats(p.id);
   const opt=(k,list)=>`<div class="opts" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map(([v,l])=>`<button class="${d[k]===v?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   return `<section class="hero"><img src="${IMG.estadio}" alt="" style="object-position:76% 40%"><div class="num">${esc(d.dorsal||'')}</div><div class="in">
-    <div class="top">${crest(28)}<span style="display:flex;flex-direction:column;line-height:1"><span class="d brand">FUCHIBOL</span><span class="now" style="font-size:11px;font-weight:700;color:#DCE3F2;margin-top:3px;white-space:nowrap">${nowTxt()}</span></span><span class="sp"></span><button class="ghostbtn" data-act="logout"><svg width="16" height="16"><use href="#i-out"/></svg>Cerrar sesión</button></div>
+    <div class="top">${crest(34)}<span style="display:flex;flex-direction:column;line-height:1"><span class="d brand">FUCHIBOL</span><span class="now" style="font-size:11px;font-weight:700;color:#DCE3F2;margin-top:3px;white-space:nowrap">${nowTxt()}</span></span><span class="sp"></span><button class="ghostbtn" data-act="logout"><svg width="16" height="16"><use href="#i-out"/></svg>Cerrar sesión</button></div>
     <div style="display:flex;align-items:flex-end;gap:26px;margin-top:70px"><button data-act="photo" aria-label="Cambiar foto">${av(d,'lg')}</button><div><div class="kick">${esc(ROL[d.rol]||'')} · ${esc(d.pie||'')}</div><div class="d" style="font-size:40px;margin-top:4px">${esc(d.nombre.toUpperCase())}</div></div></div>
     <div class="pstats"><div><div class="d">${s.pj}</div><span>PARTIDOS</span></div><div><div class="d">${s.gol}</div><span>GOLES</span></div><div><div class="d">${s.gan}</div><span>GANADOS</span></div><div><div class="d">${s.deb?s.deb:'OK'}</div><span>${s.deb?'POR PAGAR':'AL DÍA'}</span></div></div>
     <input type="file" id="photoIn" accept="image/*" hidden></div></section>
@@ -883,7 +884,7 @@ function vAdmin(){
 
 function renderLanding(){
   const ps=S.players.filter(p=>!p.invitado);
-  $('#app').innerHTML=`<div class="app land" style="padding-bottom:0"><section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:35% 45%"><div class="in">${crest(56)}<h1 class="d" style="font-size:64px;margin-top:14px">FUCHIBOL</h1><p style="margin:8px 0 0;color:#DCE3F2;max-width:300px">El club de los domingos. Confirma, paga y mira cómo va el torneo.</p></div></section>
+  $('#app').innerHTML=`<div class="app land" style="padding-bottom:0"><section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:35% 45%"><div class="in">${crest(120)}<p style="margin:8px 0 0;color:#DCE3F2;max-width:300px">Lunes y miércoles de fútbol. Confirma, paga y mira cómo va el torneo.</p></div></section>
   <div style="background:var(--bg);border-radius:28px 28px 0 0;padding:22px 18px 28px">
   ${landStep==='player'?`<button class="back" data-act="land" data-v="">‹ Volver</button><b style="display:block;font-size:17px">Entra con tu correo</b>
     <input class="i" id="email" type="email" autocomplete="email" placeholder="tucorreo@gmail.com"><button class="btn navy" data-act="login">Entrar</button>
