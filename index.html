@@ -511,7 +511,8 @@ const upcoming=()=>S.matches.filter(m=>m.estado!=='finalizado').sort((a,b)=>(a.f
 const finished=()=>S.matches.filter(m=>m.estado==='finalizado').sort((a,b)=>b.fecha.localeCompare(a.fecha));
 const cierreDe=m=>dt(addDays(m.fecha,-1),m.hora);
 const fCierre=m=>fShort(addDays(m.fecha,-1))+', '+fTime(m.hora);
-const cuota=m=>m.estado==='abierta'?cuotaCalc(cancha(m).valor,m.convocados.length):m.cuota;
+const divEst=m=>Math.max(1,Math.min(m.cupo,(m.llamados||[]).length||m.cupo));
+const cuota=m=>m.estado==='abierta'?cuotaCalc(cancha(m).valor,divEst(m)):m.cuota;
 function closeConv(m){m.estado='cerrada';m.cuota=cuotaCalc(cancha(m).valor,m.convocados.length)}
 function autoClose(){let ch=false;S.matches.forEach(m=>{if(m.estado==='abierta'&&Date.now()>=cierreDe(m)){closeConv(m);ch=true}});if(ch)save()}
 const APP_URL='https://diegopaz83.github.io/pnb-soccer-app/';
@@ -716,8 +717,8 @@ function vInicio(){
   let act='';
   if(st==='abierta'){
     const ep=yo?inEsp(m,yo.id):-1;
-    act=`${cupoBar(m)}<div class="between" style="margin-top:10px"><span class="muted s">Cuota hoy</span><b>${m.convocados.length?cop(q):'—'}</b></div>
-    <p class="muted s" style="margin:10px 0 0">La cuota es ${cop(c.valor)} ÷ los que confirmen. Queda fija al cerrar (${esc(fCierre(m))}) y se paga después del partido.</p>`;
+    act=`${cupoBar(m)}<div class="between" style="margin-top:10px"><span class="muted s">Cuota estimada</span><b>${cop(q)}</b></div>
+    <p class="muted s" style="margin:10px 0 0">${cop(c.valor)} ÷ ${divEst(m)} convocados. Al cerrar (${esc(fCierre(m))}) se divide entre los que de verdad van, así que puede subir si alguien no va. Se paga después del partido.</p>`;
     if(visor())act+=`<p class="muted s" style="margin:10px 0 0">Estás mirando como invitado.</p>`;
     else if(ep>=0)act+=`<div class="espbox"><b>Estás de ${ep+1} en la lista de espera</b><span>Entras solo apenas alguien se baje. Te sale el aviso al abrir la app.</span></div><button class="btn link" data-act="espout">Salir de la lista de espera</button>`;
     else if(!inn&&m.llamados&&!m.llamados.includes(yo.id)&&!adm)act+=`<div class="espbox" style="border-color:rgba(147,164,200,.4);background:rgba(255,255,255,.04)"><b style="color:#C9D6F2">No estás en este llamado</b><span>Puedes ver el partido. Si quieres jugar, escríbele al admin.</span></div>`;
