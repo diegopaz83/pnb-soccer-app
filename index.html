@@ -407,7 +407,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v19';
+const KEY='fuchibol_club_v20';
 const CUPO={'5 vs 5':12,'7 vs 7':16};
 const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
 const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
@@ -478,8 +478,8 @@ const DEMO_PROOF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http
 function seed(){
   const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel S','daniel@fuchibol.co','DEL',11,'Diestro',0,'B'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N']]
     .map(([nombre,email,rol,dorsal,pie,admin,equipo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo}));
-  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://share.google/UzVYvrzZ0VZT8TJ5C'},
-    {id:'c2',nombre:'La Bocana',direccion:'',formato:'7 vs 7',cupo:16,dia:3,hora:'19:00',valor:140000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://www.google.com/maps/search/?api=1&query=La%20Bocana%20Canchas%20de%20F%C3%BAtbol%20Cali'}];
+  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3206545636',titular:'Harold',notas:'',mapa:'https://share.google/UzVYvrzZ0VZT8TJ5C'},
+    {id:'c2',nombre:'La Bocana',direccion:'',formato:'7 vs 7',cupo:16,dia:3,hora:'19:00',valor:140000,llave:'',nequi:'3117837020',titular:'Monica Alexandra Campino Diaz',notas:'',mapa:'https://www.google.com/maps/search/?api=1&query=La%20Bocana%20Canchas%20de%20F%C3%BAtbol%20Cali'}];
   const all=P.map(p=>p.id),tm=id=>P.find(p=>p.id===id).equipo;
   const hist=[['2026-11-02',[2,3],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']],['2026-11-09',[5,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p11']],['2026-11-16',[3,3],['p0','p1','p2','p3','p4','p5','p6','p7','p9','p10','p11']],['2026-11-23',[3,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']]];
   const shN=['p3','p9','p7','p5'],shB=['p6','p4','p1','p8'],matches=[];
@@ -907,9 +907,9 @@ function drawPay(){const m=S.matches.find(x=>x.id===pd.mid),pm=payMap(m),c=canch
   <div class="step"><i>1</i>¿Por quién pagas?</div>
   ${open.map(id=>{const p=pl(id),on=pd.cubre.has(id);return`<label class="pick ${on?'on':''}"><input type="checkbox" data-act="cover" data-id="${id}" ${on?'checked':''} ${id===yo?'disabled':''}>${av(p,'sm')}<span style="flex:1;font-weight:700">${esc(p.nombre)}${id===yo?' (tú)':''}${p.invitado?' · invitado':''}</span><span class="muted s">${cop(cuota(m))}</span></label>`}).join('')}
   <div class="between" style="margin-top:12px"><span class="muted">${pd.cubre.size} ${pd.cubre.size>1?'personas':'persona'}</span><span class="d" style="font-size:32px">${cop(tot)}</span></div>
-  <div class="step"><i>2</i>Transfiere por Bre-B o Nequi</div>
+  <div class="step"><i>2</i>Transfiere por ${[c.llave?'Bre-B':'',c.nequi?'Nequi':''].filter(Boolean).join(' o ')}</div>
   ${keyBox(c)}<div class="amt"><div style="flex:1"><div class="xs muted">Valor a transferir</div><b>${cop(tot)}</b></div><button class="btn sm gray" data-act="copy" data-t="${tot}" data-msg="Valor copiado">Copiar valor</button></div>
-  <p class="xs muted" style="margin:8px 0 0">Bre-B: en tu banco › Enviar con llave. Nequi: Envía › A otro Nequi. Pega el dato y el valor.</p>
+  <p class="xs muted" style="margin:8px 0 0">${[c.llave?'Bre-B: en tu banco › Enviar con llave.':'',c.nequi?'Nequi: Envía › A otro Nequi.':''].filter(Boolean).join(' ')} Pega el dato y el valor.</p>
   <div class="step"><i>3</i>Sube el comprobante</div>
   <button class="drop" data-act="proof">${img(pd.proof)?`<img src="${img(pd.proof)}" alt="Comprobante">`:'Toca para subir la captura<span class="muted xs" style="font-weight:500">Obligatorio · todos lo verán</span>'}</button>
   <input type="file" id="proofIn" accept="image/*" hidden>${img(pd.proof)?'<button class="btn link" data-act="demoproof">Cambiar por comprobante de prueba</button>':'<button class="btn gray" data-act="demoproof">Adjuntar comprobante de prueba (prototipo)</button>'}
