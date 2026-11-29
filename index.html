@@ -391,6 +391,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 .exitq{position:fixed;inset:0;z-index:90;background:rgba(3,8,20,.7);display:flex;align-items:flex-end;justify-content:center;animation:up .2s ease-out}
 .exitq .exb{width:100%;max-width:480px;background:#0A142E;border-top:1px solid rgba(61,224,255,.3);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
 .exitq .exr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cxl{padding:4px 0 6px}.cxl .cxt{font:700 54px/1 'Anton',Impact,sans-serif;color:#F2F6FF;letter-spacing:1px}.cxl .cxm{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;background:#FFB547;color:#1F1405;font-weight:900;font-size:14px}.cxl p{margin:10px 0 0;color:#C9D6F2}
 .aw .sh{width:100%;margin-top:12px;min-height:46px;border-radius:14px;border:1px solid rgba(61,224,255,.4);background:transparent;color:#F2F6FF;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -411,7 +412,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v20';
+const KEY='fuchibol_club_v21';
 const CUPO={'5 vs 5':12,'7 vs 7':16};
 const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
 const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
@@ -490,6 +491,7 @@ function seed(){
   hist.forEach(([fecha,[a,b],conv],k)=>{const goals=[];for(let i=0;i<a;i++)goals.push({id:uid(),playerId:shN[(k+Math.floor(i/2))%4],team:'N'});for(let i=0;i<b;i++)goals.push({id:uid(),playerId:shB[(k+Math.floor(i/2))%4],team:'B'});
     const m={id:'m'+k,fecha,hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:12,cuota:cuotaCalc(110000,conv.length),convocados:conv,estado:'finalizado',goals,board:{}};conv.forEach(id=>m.board[id]={team:tm(id)});autoBoard(m,P);matches.push(m)});
   const conv=['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9'];
+  matches.push({id:'mc1',fecha:'2026-11-18',hora:'19:00',canchaId:'c2',fmt:'7 vs 7',cupo:16,cuota:0,convocados:['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11'],llamados:all,nov:[],estado:'cancelada',cancel:{motivo:'lluvia',nota:'Se inundó la cancha',at:Date.parse('2026-11-18T17:30:00-05:00'),by:'p1'},goals:[],board:{}});
   const nx={id:'mx',fecha:'2026-11-30',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:12,cuota:0,convocados:conv,llamados:all,nov:[],estado:'abierta',goals:[],board:{},by:'p1',log:conv.map((id,k)=>({at:Date.parse('2026-11-29T15:00:00-05:00')+k*6e4,by:id,id,to:'va',via:'app'}))};
   conv.forEach(id=>nx.board[id]={team:tm(id)});autoBoard(nx,P);matches.push(nx);
   const nz={id:'mz',fecha:'2026-12-02',hora:'19:00',canchaId:'c2',fmt:'7 vs 7',cupo:16,cuota:0,convocados:['p1','p2'],llamados:all,nov:[],estado:'abierta',goals:[],board:{p1:{team:'B'},p2:{team:'B'}},by:'p1',log:[]};autoBoard(nz,P);matches.push(nz);
@@ -518,7 +520,10 @@ const cancha=m=>S.canchas.find(c=>c.id===m.canchaId)||{nombre:'Cancha por defini
 const payMap=m=>{const o={};S.pays.filter(p=>p.matchId===m.id&&p.estado!=='rechazado').forEach(p=>p.cubre.forEach(id=>{o[id]=o[id]||p}));return o};
 const recogido=m=>S.pays.filter(p=>p.matchId===m.id&&p.estado!=='rechazado').reduce((a,p)=>a+p.monto,0);
 const score=m=>({N:m.goals.filter(g=>g.team==='N').length,B:m.goals.filter(g=>g.team==='B').length});
-const upcoming=()=>S.matches.filter(m=>m.estado!=='finalizado').sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+const MOTIVOS={lluvia:'Lluvia',quorum:'Falta de quórum',festivo:'Festivo',cancha:'Problemas en la cancha',otro:'Otro motivo'};
+const motivoTxt=m=>m.cancel?(m.cancel.motivo==='otro'&&m.cancel.nota?m.cancel.nota:MOTIVOS[m.cancel.motivo]):'';
+const cancelados=()=>S.matches.filter(m=>m.estado==='cancelada').sort((a,b)=>b.fecha.localeCompare(a.fecha));
+const upcoming=()=>S.matches.filter(m=>m.estado!=='finalizado'&&!(m.estado==='cancelada'&&m.fecha<localISO())).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
 const finished=()=>S.matches.filter(m=>m.estado==='finalizado').sort((a,b)=>b.fecha.localeCompare(a.fecha));
 const cierreDe=m=>dt(addDays(m.fecha,-1),m.hora);
 const fCierre=m=>fShort(addDays(m.fecha,-1))+', '+fTime(m.hora);
@@ -533,7 +538,7 @@ const waLink=m=>/android/i.test(navigator.userAgent)?'intent://send?text='+encod
 const porCobrar=m=>m.estado==='finalizado'&&m.convocados.some(id=>!payMap(m)[id]);
 function myDebt(){const y=me();if(!y)return null;return finished().find(m=>m.convocados.includes(y.id)&&!payMap(m)[y.id])||null}
 function inicioList(){return[finished()[0],...upcoming().slice(0,2)].filter(Boolean)}
-function curM(){const u=inicioList();if(!u.length)return null;const f=u.find(x=>x.id===curMatch);if(f)return f;const d=myDebt()||u.find(x=>x.estado!=='finalizado')||u[0];curMatch=d.id;return d}
+function curM(){const u=inicioList();if(!u.length)return null;const f=u.find(x=>x.id===curMatch);if(f)return f;const d=myDebt()||u.find(x=>x.estado!=='finalizado'&&x.estado!=='cancelada')||u.find(x=>x.estado!=='finalizado')||u[0];curMatch=d.id;return d}
 function activeT(){const t=[...S.torneos].sort((a,b)=>b.inicio.localeCompare(a.inicio))[0];if(!t)return null;const fin=addDays(t.inicio,t.semanas*7-1);return{...t,fin}}
 function tally(ms){let N=0,B=0,E=0;ms.forEach(m=>{const s=score(m);s.N>s.B?N++:s.B>s.N?B++:E++});return{N,B,E}}
 function stats(id){const f=finished();const pj=f.filter(m=>m.convocados.includes(id));const gol=f.reduce((a,m)=>a+m.goals.filter(g=>g.playerId===id).length,0);
@@ -586,13 +591,14 @@ const callStatus=m=>{if(!m.llamados)return'';const nv=m.nov||[],sr=m.llamados.fi
   const sr2=sr.filter(id=>inEsp(m,id)<0);
   return`<div class="cs">${grp('Van',m.convocados,'v')}${esp(m).length?grp('En espera',esp(m).map(x=>x.id),'e'):''}${grp('No van',nv,'n')}${grp('Sin responder',sr2,'s')}</div><p class="xs muted" style="margin:6px 0 0">Toca un nombre para marcar lo que te respondió por WhatsApp.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn sm gray" data-act="callmore" data-m="${m.id}">Llamar a más</button><button class="btn sm gray" data-act="clog" data-m="${m.id}">Historial · ${(m.log||[]).length}</button></div>`};
 const localISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const hoyMatch=y=>{if(visor())return null;const k=localISO();return S.matches.find(m=>m.fecha===k&&m.estado!=='finalizado'&&m.convocados.includes(y.id)&&!(S.hoySeen||{})[m.id+y.id])||null};
+const hoyMatch=y=>{if(visor())return null;const k=localISO();return S.matches.find(m=>m.fecha===k&&m.estado!=='finalizado'&&(m.convocados.includes(y.id)||(m.estado==='cancelada'&&(m.llamados||[]).includes(y.id)))&&!(S.hoySeen||{})[m.id+y.id])||null};
 const mapsUrl=c=>/^https:\/\//.test(c.mapa||'')?c.mapa:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.nombre,c.direccion,/cali/i.test(c.direccion||'')?'':'Cali'].filter(Boolean).join(', '));
 const pendingCall=()=>{const y=me();if(!y||visor()||y.invitado)return null;return upcoming().find(m=>m.estado==='abierta'&&(m.llamados||[]).includes(y.id)&&!m.convocados.includes(y.id)&&!(m.nov||[]).includes(y.id)&&m.by!==y.id&&inEsp(m,y.id)<0)||null};
 let callTeam=null;
 function showCall(){const el=$('#call'),y0=me(),up=y0&&S.matches.find(x=>x.estado!=='finalizado'&&x.subio?.[y0.id]);
   if(up){const tm=up.board?.[y0.id]?.team||'N';el.innerHTML=`<div class="call"><img src="${IMG.estadio}" alt=""><div class="cin"><div class="cl">LISTA DE ESPERA</div><div class="cd" style="margin-top:12px">¡ENTRASTE!</div><div class="cc">Se bajó alguien y pasaste de la lista de espera al partido del ${esc(fShort(up.fecha))} · ${esc(fTime(up.hora))}.<br><span>Vas con ${TEAM[tm]}. Si no puedes, bájate antes de ${esc(fCierre(up))}.</span></div>${cupoBar(up,1)}<div class="cbtn" style="grid-template-columns:1fr"><button class="si" data-act="subiok" data-m="${up.id}">¡De una!</button></div></div></div>`;return}
-  const hy=y0&&hoyMatch(y0);if(hy){const c=cancha(hy),tm=hy.board?.[y0.id]?.team||y0.equipo||'N';
+  const hy=y0&&hoyMatch(y0);if(hy&&hy.estado==='cancelada'){const c=cancha(hy);el.innerHTML=`<div class="call"><img src="${IMG.cancha}" alt=""><div class="cin"><div class="cl" style="color:#FFB547">${esc(first(y0)).toUpperCase()}, ATENCIÓN</div><div class="cd" style="margin-top:12px">HOY NO HAY<br>PARTIDO</div><div class="cc">${esc(c.nombre)} · ${esc(fTime(hy.hora))}<br><span>Cancelado: ${esc(motivoTxt(hy))}${hy.cancel?.nota&&hy.cancel.motivo!=='otro'?' · '+esc(hy.cancel.nota):''}</span></div><div class="cbtn" style="grid-template-columns:1fr"><button class="si" data-act="hoyok" data-m="${hy.id}">Entendido</button></div></div></div>`;return}
+  if(hy){const c=cancha(hy),tm=hy.board?.[y0.id]?.team||y0.equipo||'N';
     el.innerHTML=`<div class="call"><img src="${IMG.estadio}" alt=""><div class="cin"><div class="cl">${esc(first(y0)).toUpperCase()}, HOY HAY FÚTBOL</div><div class="cd" style="margin-top:12px">PARTIDO HOY<br>${esc(fTime(hy.hora))}</div>
     <div class="cc">${esc(c.nombre)} · ${esc(c.formato)}${c.direccion?`<br><span>${esc(c.direccion)}</span>`:''}</div>
     <div class="hoyteam ${tm}"><i></i>Juegas con <b>${TEAM[tm]}</b> · van ${hy.convocados.length}</div>
@@ -685,15 +691,15 @@ async function imgResult(m){const{cv,c}=await canvasBase(1350),s=score(m),cn=can
   footer(c,1350);return cv}
 /* ---------- hoja de compartir ---------- */
 let shareBlob=null,shareName='fuchibol.png',shareTxt='';
-async function sheetShare(kind,m){shareBlob=null;const title={board:'COMPARTIR ALINEACIÓN',result:'COMPARTIR TERCER TIEMPO',conv:'COMPARTIR CONVOCATORIA'}[kind];
-  shareTxt=kind==='result'?resultText(m):kind==='conv'?shareText(m):`Alineación ${dLong(m.fecha)} · ${fTime(m.hora)} · ${cancha(m).nombre}\n${matchUrl(m)}`;
-  shareName=`fuchibol-${kind==='board'?'alineacion':kind==='result'?'tercer-tiempo':'convocatoria'}-${m.fecha}.png`;
+async function sheetShare(kind,m){shareBlob=null;const title={board:'COMPARTIR ALINEACIÓN',result:'COMPARTIR TERCER TIEMPO',conv:'COMPARTIR CONVOCATORIA',cancel:'AVISAR CANCELACIÓN'}[kind];
+  shareTxt=kind==='cancel'?cancelText(m):kind==='result'?resultText(m):kind==='conv'?shareText(m):`Alineación ${dLong(m.fecha)} · ${fTime(m.hora)} · ${cancha(m).nombre}\n${matchUrl(m)}`;
+  shareName=`fuchibol-${kind==='board'?'alineacion':kind==='result'?'tercer-tiempo':kind==='cancel'?'cancelado':'convocatoria'}-${m.fecha}.png`;
   sheet(`<h2>${title}</h2><div class="shprev" id="shprev"><span class="muted s">Generando imagen…</span></div>
   <button class="btn navy" data-act="shareimg" id="shbtn" disabled>Compartir imagen</button>
   <button class="btn gray" id="shdl" data-act="dlimg" style="display:none">Descargar imagen</button>
   <button class="btn gray" data-act="copy" data-t="${esc(shareTxt)}" data-msg="Texto y link copiados">Copiar texto y link</button>
   <p class="xs muted" style="margin:8px 0 0">Elige WhatsApp y el grupo. Si la imagen llega sin el texto, pega el texto copiado.</p>`);
-  try{const cv=await(kind==='result'?imgResult(m):imgBoard(m,kind==='conv'));shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  try{const cv=await(kind==='cancel'?imgCancel(m):kind==='result'?imgResult(m):imgBoard(m,kind==='conv'));shareBlob=await new Promise(r=>cv.toBlob(r,'image/png'));
     const u=URL.createObjectURL(shareBlob);const pv=$('#shprev');if(!pv)return;pv.innerHTML=`<img src="${u}" alt="Vista previa">`;$('#shbtn').disabled=false;$('#shdl').style.display='flex'}catch(e){const pv=$('#shprev');if(pv)pv.innerHTML='<span class="muted s">No se pudo generar la imagen.</span>'}}
 const canShareFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})}catch(e){return false}};
 async function doShare(){if(!shareBlob)return;const f=new File([shareBlob],shareName,{type:'image/png'});
@@ -701,6 +707,21 @@ async function doShare(){if(!shareBlob)return;const f=new File([shareBlob],share
   await saveFile(shareBlob,shareName,'Imagen descargada. Súbela al grupo y pega el texto.')}
 async function saveFile(blob,name,msg){try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){try{await dl.save({filename:name,data:blob});toast(msg||'Descargado')}catch(e){if(e?.code!=='declined')toast('No se pudo descargar aquí. Ábrelo en el navegador.')}return}}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast(msg||'Descargado')}
+function cancelText(m){const c=cancha(m);return`PARTIDO CANCELADO\n${dLong(m.fecha)} · ${fTime(m.hora)} · ${c.nombre}\nMotivo: ${motivoTxt(m)}${m.cancel?.nota&&m.cancel.motivo!=='otro'?'\n'+m.cancel.nota:''}\n\nNo hay partido ni cuota. Atentos a la próxima convocatoria.`}
+async function imgCancel(m){const{cv,c}=await canvasBase(1350),cn=cancha(m),mo=m.cancel?.motivo||'otro';
+  let bg=null;try{bg=await loadImg(mo==='lluvia'?'img/cancel-lluvia.jpg':'img/cancel-general.jpg')}catch(e){try{bg=await loadImg(IMG.cancha)}catch(_){}}
+  if(bg){c.globalAlpha=.55;cover(c,bg,0,0,1080,1350);c.globalAlpha=1}
+  const g=c.createLinearGradient(0,0,0,1350);g.addColorStop(0,'rgba(6,13,30,.35)');g.addColorStop(.55,'rgba(6,13,30,.75)');g.addColorStop(1,C_.bg);c.fillStyle=g;c.fillRect(0,0,1080,1350);
+  if(mo==='lluvia'){c.strokeStyle='rgba(180,210,255,.28)';c.lineWidth=3;for(let k=0;k<140;k++){const x=(k*137)%1100,y=(k*251)%1350;c.beginPath();c.moveTo(x,y);c.lineTo(x-18,y+54);c.stroke()}}
+  c.font=F.t(26,900);c.fillStyle=C_.sol;c.fillText('AVISO',60,120);
+  c.font=F.d(170);c.fillStyle=C_.ink;c.fillText('CANCELADO',56,300);
+  c.font=F.t(40,800);rr(c,60,350,c.measureText(motivoTxt(m).toUpperCase()).width+56,72,36);c.fillStyle=C_.sol;c.fill();c.fillStyle='#1F1405';c.fillText(motivoTxt(m).toUpperCase(),88,400);
+  c.font=F.d(84);c.fillStyle=C_.ink;c.fillText(dLong(m.fecha),60,600);c.font=F.d(84);c.fillStyle=C_.neon;c.fillText(fTime(m.hora).toUpperCase(),60,700);
+  c.font=F.t(38,700);c.fillStyle=C_.ink;c.fillText(fitText(c,cn.nombre,960),60,790);c.font=F.t(30,500);c.fillStyle=C_.mute;c.fillText(cn.formato||'',60,836);
+  let y=940;const nota=m.cancel?.nota&&m.cancel.motivo!=='otro'?m.cancel.nota:'';
+  if(nota){c.font=F.t(34,600);c.fillStyle=C_.ink;wrap(c,nota,960).slice(0,3).forEach(l=>{c.fillText(l,60,y);y+=46});y+=20}
+  c.font=F.t(30,600);c.fillStyle=C_.mute;c.fillText('No hay partido ni cuota. Atentos a la próxima convocatoria.',60,Math.max(y,1180));
+  footer(c,1350);return cv}
 function resultText(m){const s=score(m);return`#TERCER TIEMPO · ${dLong(m.fecha)}\nNegro ${s.N} – ${s.B} Blanco · ${s.N===s.B?'Empate':'Ganó '+(s.N>s.B?'Negro':'Blanco')}\n\nVer y votar: ${matchUrl(m)}`}
 
 function render(){
@@ -724,7 +745,7 @@ function vInicio(){
   const inn=yo&&m.convocados.includes(yo.id),mine=yo&&pm[yo.id],lleno=m.convocados.length>=m.cupo;
   const pend=m.convocados.filter(id=>!pm[id]),okk=m.convocados.filter(id=>pm[id]);
   const t=activeT();const tm=t?S.matches.filter(x=>x.estado==='finalizado'&&x.fecha>=t.inicio&&x.fecha<=t.fin):[];const tt=tally(tm);
-  const kick=st==='abierta'?`CONVOCATORIA ABIERTA · CIERRA ${fCierre(m).toUpperCase()}`:st==='cerrada'?'CONVOCATORIA CERRADA · A JUGAR':(pct>=100?'PARTIDO TERMINADO · CANCHA PAGA':'PARTIDO TERMINADO · POR PAGAR');
+  const kick=st==='cancelada'?`PARTIDO CANCELADO · ${motivoTxt(m).toUpperCase()}`:st==='abierta'?`CONVOCATORIA ABIERTA · CIERRA ${fCierre(m).toUpperCase()}`:st==='cerrada'?'CONVOCATORIA CERRADA · A JUGAR':(pct>=100?'PARTIDO TERMINADO · CANCHA PAGA':'PARTIDO TERMINADO · POR PAGAR');
   const step=(n,l,on,done)=>`<div style="flex:none;width:84px;text-align:center;position:relative;z-index:1"><div style="width:30px;height:30px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:${done?'#3DE0FF':on?'var(--sky)':'var(--line)'};color:${done||on?'#fff':'var(--mute)'}">${done?'<svg width="15" height="15" style="color:#fff"><use href="#i-ok"/></svg>':n}</div><div class="xs" style="font-weight:${on?800:600};color:${on?'var(--ink)':'var(--mute)'};margin-top:5px;white-space:nowrap">${l}</div></div>`;
   const link=(done,on)=>`<div style="flex:1;height:0;margin:15px -22px 0;border-top:3px ${done?'solid #3DE0FF':on?'dashed var(--sky)':'dashed var(--line)'}"></div>`;
   const d1=st!=='abierta',d2=st==='finalizado',d3=st==='finalizado'&&pct>=100;
@@ -740,6 +761,9 @@ function vInicio(){
     else if(!inn&&m.llamados&&!m.llamados.includes(yo.id)&&!adm)act+=`<div class="espbox" style="border-color:rgba(147,164,200,.4);background:rgba(255,255,255,.04)"><b style="color:#C9D6F2">No estás en este llamado</b><span>Puedes ver el partido. Si quieres jugar, escríbele al admin.</span></div>`;
     else if(!inn)act+=`<button class="btn" data-act="join">${lleno?'Anótame en lista de espera':'Yo voy'}</button><p class="xs muted" style="text-align:center;margin:8px 0 0">Si confirmas y luego no vas, igual pagas.</p>`;
     else act+=`<button class="btn soft" disabled style="opacity:1"><svg><use href="#i-ok"/></svg>Vas con ${TEAM[mt]}</button><div style="display:grid;grid-template-columns:1fr 1fr"><button class="btn link" data-act="swapteam">Cambiar a ${TEAM[mt==='N'?'B':'N']}</button><button class="btn link" data-act="leave">Ya no puedo ir</button></div><p class="xs muted" style="text-align:center;margin:0">Puedes bajarte hasta ${esc(fCierre(m))}</p>`;
+  }else if(st==='cancelada'){
+    act=`<div class="cxl"><div class="cxt">CANCELADO</div><div class="cxm">${esc(motivoTxt(m))}</div>${m.cancel?.nota&&m.cancel.motivo!=='otro'?`<p>${esc(m.cancel.nota)}</p>`:''}<p class="xs muted">No hay partido ni cuota. Queda en el historial como cancelado.</p></div>
+    <button class="btn navy" data-act="shr" data-k="cancel" data-id="${m.id}">Compartir cancelación</button>`;
   }else if(st==='cerrada'){
     act=`<div class="between"><b>${m.convocados.length} confirmados</b><span class="muted s">${cop(c.valor)} ÷ ${m.convocados.length}</span></div><div class="d" style="font-size:36px;margin-top:6px">${cop(q)} <span class="muted s" style="font-family:Inter;font-weight:600">cuota · se paga al terminar</span></div>`;
     act+=inn?`<button class="btn navy" data-act="tab" data-v="pizarra">Ver alineación · juegas con ${TEAM[mt]}</button>`:`<button class="btn gray" data-act="tab" data-v="pizarra">Ver alineación</button>`;
@@ -752,8 +776,9 @@ function vInicio(){
     if(inn&&!mine)act+=`<button class="btn" data-act="pay">Pagar Cuota · ${cop(q)}</button>`;
     else if(inn&&mine)act+=`<button class="btn soft" disabled style="opacity:1"><svg><use href="#i-ok"/></svg>${mine.estado==='verificado'?'Estás al día':'Pago enviado, falta verificar'}</button>`;
   }
-  const admCard=!adm?'':st==='abierta'?`<section class="card"><h3>Gestionar convocatoria <span class="tag wait">Abierta</span></h3>${callStatus(m)}<a class="btn wa" href="${waLink(m)}" target="_blank" rel="noopener">Avisar en el grupo de WhatsApp</a><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn gray" data-act="guest">+ Invitado</button><button class="btn gray" data-act="closeconv" data-id="${m.id}">Cerrar ya</button></div><button class="btn link" data-act="newm">Lanzar otra convocatoria</button><button class="btn link" data-act="demofill" data-id="${m.id}">Llenar cupos con jugadores de prueba (prototipo)</button></section>`
-    :st==='cerrada'?`<section class="card"><h3>Día del partido <span class="tag ok">Cerrada</span></h3><button class="btn navy" data-act="score" data-id="${m.id}">Anotar marcador y terminar</button><button class="btn link" data-act="newm">Lanzar nueva convocatoria</button></section>`
+  const admCard=!adm?'':st==='abierta'?`<section class="card"><h3>Gestionar convocatoria <span class="tag wait">Abierta</span></h3>${callStatus(m)}<a class="btn wa" href="${waLink(m)}" target="_blank" rel="noopener">Avisar en el grupo de WhatsApp</a><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn gray" data-act="guest">+ Invitado</button><button class="btn gray" data-act="closeconv" data-id="${m.id}">Cerrar ya</button></div><button class="btn link" data-act="newm">Lanzar otra convocatoria</button><button class="btn link" data-act="demofill" data-id="${m.id}">Llenar cupos con jugadores de prueba (prototipo)</button><button class="btn link" style="color:#FFB547" data-act="cancelm" data-id="${m.id}">Cancelar partido</button></section>`
+    :st==='cancelada'?`<section class="card"><h3>Partido cancelado</h3><p class="s muted" style="margin:6px 0 0">Motivo: ${esc(motivoTxt(m))}. Si fue un error, puedes reactivarlo.</p><button class="btn gray" data-act="uncancel" data-id="${m.id}">Reactivar partido</button><button class="btn link" data-act="newm">Lanzar otra convocatoria</button></section>`
+    :st==='cerrada'?`<section class="card"><h3>Día del partido <span class="tag ok">Cerrada</span></h3><button class="btn navy" data-act="score" data-id="${m.id}">Anotar marcador y terminar</button><button class="btn link" style="color:#FFB547" data-act="cancelm" data-id="${m.id}">Cancelar partido</button><button class="btn link" data-act="newm">Lanzar nueva convocatoria</button></section>`
     :`<section class="card"><h3>Cobro <span class="tag ${pct>=100?'ok':'wait'}">${pct>=100?'Completo':'Pendiente'}</span></h3><button class="btn gray" data-act="copyfaltan">Recordar a los que faltan</button><button class="btn link" data-act="score" data-id="${m.id}">Editar marcador</button></section>`;
   const tcount=t=>m.convocados.filter(id=>m.board?.[id]?.team===t).length;
   const canDrag=adm&&m.estado!=='finalizado';
@@ -771,14 +796,14 @@ function vInicio(){
   const center=st==='finalizado'?`<div class="d" style="font-size:56px">${sc.N} – ${sc.B}</div><div style="font-size:13px;font-weight:700;color:#DCE3F2;margin-top:4px">FINAL · ${esc(fShort(m.fecha).toUpperCase())}</div>`
     :`<div class="d" style="font-size:44px">${esc(fTime(m.hora).replace(/ (am|pm)/,'').replace(':00',''))}<span style="font-size:22px"> ${fTime(m.hora).slice(-2).toUpperCase()}</span></div><div style="font-size:13px;font-weight:700;color:#DCE3F2;margin-top:4px">${esc(fShort(m.fecha).toUpperCase())}</div>`;
   const list=inicioList();
-  const lab=x=>x.estado==='abierta'?'Abierta':x.estado==='cerrada'?'Por jugar':porCobrar(x)?'Por pagar':'Pagado';
+  const lab=x=>x.estado==='cancelada'?'Cancelado':x.estado==='abierta'?'Abierta':x.estado==='cerrada'?'Por jugar':porCobrar(x)?'Por pagar':'Pagado';
   return `<section class="hero" style="min-height:400px"><img src="${IMG.estadio}" alt="" style="object-position:62% 35%"><div class="in" style="display:flex;flex-direction:column;min-height:400px;padding-bottom:40px">${topbar()}
     <div style="margin-top:auto"><div class="kick">${esc(kick)}</div>
     <div class="vs" style="margin-top:14px"><div><div class="kit N"></div><div class="d tname">NEGRO</div></div><div>${center}</div><div><div class="kit B"></div><div class="d tname">BLANCO</div></div></div>
     <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.direccion)}" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;color:#fff;text-decoration:none;font-size:14px;font-weight:600"><svg width="16" height="16"><use href="#i-pin"/></svg>${esc(c.nombre)} · ${esc(c.formato)} ›</a></div></div></section>
   ${list.length>1?`<div style="display:grid;grid-template-columns:repeat(${list.length},minmax(0,1fr));gap:6px;padding:30px 16px 0;margin-bottom:-14px">${list.map(x=>`<button class="btn sm ${x.id===m.id?'navy':'gray'}" style="width:100%;flex-direction:column;gap:0;min-height:46px;line-height:1.15;padding:0 6px" data-act="pickm" data-id="${x.id}"><span>${esc(dt(x.fecha).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(/ de /g,' '))}</span><span class="xs" style="font-weight:600;opacity:.8">${lab(x)}</span></button>`).join('')}</div>`:''}
-  <section class="card lift" ${list.length>1?'style="margin-top:22px"':''}>${stepper}${act}</section>
-  ${admCard}${st==='finalizado'?payBlock:goers}
+  <section class="card lift" ${list.length>1?'style="margin-top:22px"':''}>${st==='cancelada'?'':stepper}${act}</section>
+  ${admCard}${st==='finalizado'?payBlock:st==='cancelada'?'':goers}
   ${t?`<button class="ribbon" data-act="tab" data-v="torneo"><div style="flex:1"><div class="kick">${esc(t.nombre)}</div><div class="s" style="color:#C9D3E6">${tm.length} de ${t.semanas} fechas jugadas</div></div><div class="d">NEGRO ${tt.N} – ${tt.B} BLANCO</div></button>`:''}`;
 }
 function personRow(id,py){const p=pl(id);if(!p)return'';
@@ -817,12 +842,13 @@ function vTorneo(){
     <div class="legend"><span><i style="background:#111"></i>Ganó Negro</span><span><i style="background:#fff;border:1.5px solid #0B1736"></i>Ganó Blanco</span><span><i style="background:#C3CBDA"></i>Empate</span></div>`:'<div class="empty">Sin partidos en este periodo.</div>'}</section>
   <section class="card"><h3>Goleadores <small>${Object.values(gc).reduce((a,b)=>a+b,0)} goles</small></h3>${top.map(([id,g],i)=>{const p=pl(id);return`<div class="li"><b style="width:18px;text-align:center;color:var(--mute)">${i+1}</b>${av(p)}<div class="nm">${esc(p?.nombre||'?')}<div class="mini"><i style="width:${Math.round(g/tg*100)}%"></i></div></div><span class="d" style="font-size:26px">${g}</span></div>`}).join('')||'<div class="empty">Sin goles.</div>'}</section>
   <section class="card"><h3>Resultados</h3>${ms.map(m=>{const s=score(m);return`<button class="res" data-act="score" data-id="${m.id}"><div class="muted xs" style="text-align:center;font-weight:700">${esc(fShort(m.fecha))} · ${esc(cancha(m).nombre)}</div><div class="vs" style="margin-top:4px"><b>Negro</b><span class="d">${s.N} – ${s.B}</span><b>Blanco</b></div></button>`}).join('')||'<div class="empty">—</div>'}</section>
+  ${cancelados().length?`<section class="card"><h3>Cancelados <small>${cancelados().length}</small></h3>${cancelados().slice(0,8).map(m=>`<div class="li"><div class="nm">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))}<small>${esc(cancha(m).nombre)} · ${esc(motivoTxt(m))}</small></div><span class="tag wait">Cancelado</span></div>`).join('')}</section>`:''}
   ${isAdmin()?`<div style="padding:0 16px"><button class="btn navy" data-act="newt">Nuevo torneo</button></div>`:''}`;
 }
 
 let boardM=null,boardMode='act',lastPop=null;
 function vPizarra(){
-  const fin_=finished(),act=inicioList(),hist=fin_.slice(1);
+  const fin_=finished(),act=inicioList().filter(x=>x.estado!=='cancelada'),hist=fin_.slice(1);
   const opts=[...act,...hist];
   const m=opts.find(x=>x.id===boardM)||upcoming().find(x=>x.estado==='cerrada')||finished()[0]||opts[0];
   const hero=`<section class="hero" style="min-height:230px"><img src="${IMG.guayos}" alt="" style="object-position:30% 45%"><div class="in">${topbar()}<h1 class="d" style="font-size:36px;margin-top:90px">ALINEACIÓN</h1><p style="margin:4px 0 0;color:#DCE3F2;font-size:14px">${m?esc(fShort(m.fecha))+' · '+esc(cancha(m).formato)+(m.estado==='finalizado'?' · así quedó':isAdmin()?' · arrastra o toca para acomodar':''):'Sin partidos'}</p>${m&&m.estado==='finalizado'?(()=>{const z=score(m);return`<p style="margin:6px 0 0;font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#111;border:1.5px solid #fff"></span>Negro <span class="d" style="font-size:22px">${z.N} – ${z.B}</span> Blanco<span style="width:12px;height:12px;border-radius:50%;background:#fff"></span></p>`})():''}</div></section>`;
@@ -882,7 +908,7 @@ function vYo(){
 function vAdmin(){
   return `<section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:40% 55%"><div class="in">${topbar()}<h1 class="d" style="font-size:36px;margin-top:40px">ADMINISTRAR</h1></div></section>
   <section class="card"><h3>Canchas <button class="btn sm navy" data-act="cancha">+ Nueva</button></h3>${S.canchas.map(c=>`<button class="li" data-act="cancha" data-id="${c.id}"><div class="nm">${esc(c.nombre)}<small>${esc(c.formato)} · hasta ${cupoDe(c)} · ${cop(c.valor)}${c.dia!=null?' · '+diaPl(c.dia)+' '+fTime(c.hora||'19:00'):''}</small></div><span class="muted">›</span></button>`).join('')}</section>
-  <section class="card"><h3>Partidos <button class="btn sm navy" data-act="newm">+ Nuevo</button></h3>${[...S.matches].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,8).map(m=>{const s=score(m);return`<button class="li" data-act="score" data-id="${m.id}"><div class="nm">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))}<small>${esc(cancha(m).nombre)} · ${m.convocados.length}/${m.cupo} · ${m.estado==='finalizado'?`Final ${s.N}-${s.B}`:m.estado==='abierta'?'Convocatoria abierta':'Cerrada · cuota '+cop(m.cuota)}</small></div><span class="muted">›</span></button>`}).join('')}</section>
+  <section class="card"><h3>Partidos <button class="btn sm navy" data-act="newm">+ Nuevo</button></h3>${[...S.matches].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,8).map(m=>{const s=score(m);return`<button class="li" data-act="score" data-id="${m.id}"><div class="nm">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))}<small>${esc(cancha(m).nombre)} · ${m.convocados.length}/${m.cupo} · ${m.estado==='finalizado'?`Final ${s.N}-${s.B}`:m.estado==='cancelada'?'Cancelado · '+esc(motivoTxt(m)):m.estado==='abierta'?'Convocatoria abierta':'Cerrada · cuota '+cop(m.cuota)}</small></div><span class="muted">›</span></button>`}).join('')}</section>
   <section class="card"><h3>Torneos <button class="btn sm navy" data-act="newt">+ Nuevo</button></h3>${S.torneos.map(t=>`<div class="li"><div class="nm">${esc(t.nombre)}<small>Desde ${esc(fDM(t.inicio))} · ${t.semanas} semanas</small></div></div>`).join('')||'<div class="empty">Sin torneos.</div>'}</section>
   <section class="card"><h3>Administradores</h3>${S.players.filter(p=>!p.invitado).map(p=>`<div class="li">${av(p)}<div class="nm">${esc(p.nombre)}<small>${esc(p.email)}</small></div>${p.id!==me().id?`<button class="btn sm ${p.admin?'bad':'gray'}" data-act="tadmin" data-id="${p.id}">${p.admin?'Quitar':'Hacer admin'}</button>`:'<span class="tag ok">Tú</span>'}</div>`).join('')}</section>
   <section class="card"><h3>Datos del prototipo</h3><p class="s muted" style="margin:6px 0 0">Todo se guarda solo en este celular. Descarga un respaldo antes de pasar a la versión con servidor, o cárgalo en otro celular.</p>
@@ -1142,6 +1168,12 @@ document.addEventListener('click',async e=>{
     case'dlimg':if(shareBlob)saveFile(shareBlob,shareName,'Imagen descargada');break;
     case'resetdemo':{sheet(`<h2>¿REINICIAR?</h2><p class="muted s">Se borran los datos de este celular y vuelven los de prueba.</p><button class="btn navy" data-act="resetok">Sí, reiniciar</button><button class="btn gray" data-act="bg">Cancelar</button>`);break}
     case'resetok':localStorage.removeItem(KEY);location.reload();break;
+    case'cancelm':{const m=S.matches.find(x=>x.id===id);sheet(`<h2>CANCELAR PARTIDO</h2><p class="muted s" style="margin:4px 0 0">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))} · ${esc(cancha(m).nombre)}. No se cobra cuota y queda en el historial como cancelado.</p>
+      <label class="f">¿Por qué?</label><div class="opts" id="cx-m" style="grid-template-columns:1fr 1fr">${Object.entries(MOTIVOS).map(([k,l],i)=>`<button class="${i===0?'on':''}" data-act="opt" data-v="${k}">${l}</button>`).join('')}</div>
+      <label class="f">Nota (opcional)<input class="i" id="cx-n" type="text" placeholder="Ej. Se reprograma para el miércoles"></label>
+      <div class="fsave"><button class="btn navy" style="background:#FFB547;color:#1F1405" data-act="cancelok" data-id="${m.id}">Cancelar partido</button></div>`);break}
+    case'cancelok':{const m=S.matches.find(x=>x.id===id);m.estado='cancelada';m.cancel={motivo:$('#cx-m .on')?.dataset.v||'otro',nota:$('#cx-n').value.trim(),at:Date.now(),by:me().id};(m.log=m.log||[]).push({at:Date.now(),by:me().id,id:me().id,to:'cancel',via:'admin'});save();close();render();sheetShare('cancel',m);break}
+    case'uncancel':{const m=S.matches.find(x=>x.id===id);m.estado=Date.now()>=cierreDe(m)?'cerrada':'abierta';if(m.estado==='cerrada')m.cuota=cuotaCalc(cancha(m).valor,m.convocados.length);delete m.cancel;save();render();toast('Partido reactivado');break}
     case'shr':{const m=S.matches.find(x=>x.id===(id||boardM));if(m)sheetShare(t.dataset.k,m);break}
     case'shareimg':doShare();break;
     case'subiok':{const m=S.matches.find(x=>x.id===t.dataset.m);delete m.subio[me().id];save();render();break}
