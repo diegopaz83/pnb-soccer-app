@@ -385,6 +385,8 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 .rate4 button b{font-size:17px}.rate4 button small{font-size:12px;color:#93A4C8;line-height:1.3}
 .rate4 button.g.on{border-color:#3DE0FF;background:rgba(61,224,255,.1)}.rate4 button.b.on{border-color:#FFB547;background:rgba(255,181,71,.1)}
 .rate4 button.picked{animation:pick .42s ease-out}.rate4 button.g.picked{box-shadow:0 0 0 3px rgba(61,224,255,.35),0 0 24px rgba(61,224,255,.5)}.rate4 button.b.picked{box-shadow:0 0 0 3px rgba(255,181,71,.35),0 0 24px rgba(255,181,71,.5)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.quick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:14px;border:1.5px solid rgba(61,224,255,.35);background:rgba(61,224,255,.07);color:#F2F6FF;text-align:left}
+.quick button b{font-size:15px}.quick button span{font-size:12px;color:#93A4C8}.quick button.on{border-color:#3DE0FF;background:rgba(61,224,255,.18)}
 .aw .sh{width:100%;margin-top:12px;min-height:46px;border-radius:14px;border:1px solid rgba(61,224,255,.4);background:transparent;color:#F2F6FF;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -405,7 +407,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v18';
+const KEY='fuchibol_club_v19';
 const CUPO={'5 vs 5':12,'7 vs 7':16};
 const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
 const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
@@ -476,7 +478,7 @@ const DEMO_PROOF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http
 function seed(){
   const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel S','daniel@fuchibol.co','DEL',11,'Diestro',0,'B'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N']]
     .map(([nombre,email,rol,dorsal,pie,admin,equipo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo}));
-  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://share.google/HcklriMs3NSJvLpkH'},
+  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://share.google/UzVYvrzZ0VZT8TJ5C'},
     {id:'c2',nombre:'La Bocana',direccion:'',formato:'7 vs 7',cupo:16,dia:3,hora:'19:00',valor:140000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:'',mapa:'https://www.google.com/maps/search/?api=1&query=La%20Bocana%20Canchas%20de%20F%C3%BAtbol%20Cali'}];
   const all=P.map(p=>p.id),tm=id=>P.find(p=>p.id===id).equipo;
   const hist=[['2026-11-02',[2,3],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']],['2026-11-09',[5,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p11']],['2026-11-16',[3,3],['p0','p1','p2','p3','p4','p5','p6','p7','p9','p10','p11']],['2026-11-23',[3,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']]];
@@ -980,7 +982,7 @@ function sheetCancha(id){const c=S.canchas.find(x=>x.id===id)||{id:'',nombre:'',
   <div class="fsec">La cancha</div>${f('nombre','Nombre','Ej. Sintética El Ingenio')}${f('direccion','Dirección','Ej. Cra. 98 # 45-20')}
   <label class="f">Formato</label><div class="opts" id="c-fmt" style="grid-template-columns:1fr 1fr">${Object.entries(CUPO).map(([k,v])=>`<button class="${c.formato===k?'on':''}" data-act="fmt" data-v="${k}">${k}</button>`).join('')}</div>
   <label class="f">Máximo de convocados<input class="i" id="c-cupo" type="text" inputmode="numeric" value="${esc(String(c.cupo||CUPO[c.formato]||''))}" placeholder="12"></label>
-  <label class="f">Día y hora habituales</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><select class="i" id="c-dia"><option value="">Sin día fijo</option>${DIAS.map((d,i)=>`<option value="${i}" ${String(c.dia)===String(i)?'selected':''}>${d}</option>`).join('')}</select><select class="i" id="c-hora">${HORAS.map(([v,l])=>`<option value="${v}" ${(c.hora||'19:00')===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  <label class="f">Día y hora habituales</label><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px"><select class="i" id="c-dia"><option value="">Sin día fijo</option>${DIAS.map((d,i)=>`<option value="${i}" ${String(c.dia)===String(i)?'selected':''}>${d}</option>`).join('')}</select><input class="i" id="c-hora" type="time" value="${esc(c.hora||'19:00')}"></div>
   ${f('mapa','Link de Google Maps','Pega el link de compartir de la cancha','autocomplete="off" autocapitalize="off" inputmode="url"')}
   <div class="fsec">Valor</div>
   <label class="f">Valor de la cancha<input class="i money" id="c-valor" type="text" inputmode="numeric" autocomplete="off" value="${c.valor?cop(c.valor):''}" placeholder="$270.000"></label>
@@ -1098,9 +1100,10 @@ document.addEventListener('click',async e=>{
       const i=S.canchas.findIndex(x=>x.id===c.id);i>=0?S.canchas[i]=c:S.canchas.push(c);save();close();render();toast('Cancha guardada');break}
     case'newm':{if(!S.canchas.length){toast('Primero crea una cancha');return}const c0=S.canchas[0],d=nextDow(c0.dia);
       sheet(`<h2>LANZAR CONVOCATORIA</h2><p class="muted s" style="margin:4px 0 0">La gente confirma con "Yo voy" hasta un día antes. Ahí se cierra y se calcula la cuota.</p>
+      ${S.canchas.some(c=>c.dia!=null)?`<label class="f">Rápido</label><div class="quick">${S.canchas.filter(c=>c.dia!=null).map(c=>`<button data-act="nquick" data-v="${c.id}"><b>${DIAS[c.dia]} ${esc(fTime(c.hora||'19:00'))}</b><span>${esc(c.nombre)} · ${esc(fShort(nextDow(c.dia)))}</span></button>`).join('')}</div><p class="xs muted" style="margin:6px 0 0">O ajusta cancha, fecha y hora abajo.</p>`:''}
       <label class="f">Cancha</label><div class="opts" id="n-c">${S.canchas.map((c,i)=>`<button class="${i===0?'on':''}" data-act="ncancha" data-v="${c.id}" style="text-align:left;padding:10px 14px;min-height:56px">${esc(c.nombre)}<span class="xs" style="display:block;font-weight:500;opacity:.8">${esc(c.formato)} · hasta ${cupoDe(c)} · ${cop(c.valor)}${c.dia!=null?' · '+diaPl(c.dia)+' '+fTime(c.hora||'19:00'):''}</span></button>`).join('')}</div>
       <label class="f">Fecha<input class="i" id="n-f" type="date" value="${d}"></label>
-      <label class="f">Hora</label><div class="opts" id="n-h" style="grid-template-columns:1fr 1fr">${HORAS.map(([v,l])=>`<button class="${v===(c0.hora||'19:00')?'on':''}" data-act="opt" data-v="${v}">${l}</button>`).join('')}</div>
+      <label class="f">Hora<input class="i" id="n-hora" type="time" value="${c0.hora||'19:00'}"></label>
       <div class="fsec">¿A quién llamas? <small id="n-cnt">${S.players.filter(p=>!p.invitado).length} jugadores</small></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="chipb" data-act="callall" data-v="1">Todos</button><button class="chipb" data-act="callall" data-v="0">Ninguno</button></div>
       <div class="callgrid" id="n-p">${S.players.filter(p=>!p.invitado).map(p=>`<button class="on" data-act="callp" data-id="${p.id}">${av(p,'sm')}<span>${esc(first(p))}</span></button>`).join('')}</div>
@@ -1137,9 +1140,10 @@ document.addEventListener('click',async e=>{
     case'callno':{const m=S.matches.find(x=>x.id===t.dataset.m),y=me().id;setResp(m,y,'nova','app');callTeam=null;save();render();toast('Anotado: no vas. Si cambias de idea, toca "Yo voy".');break}
     case'callp':t.classList.toggle('on');{const n=document.querySelectorAll('#n-p .on').length;$('#n-cnt').textContent=n+' jugador'+(n===1?'':'es')}break;
     case'callall':document.querySelectorAll('#n-p button').forEach(b=>b.classList.toggle('on',t.dataset.v==='1'));{const n=document.querySelectorAll('#n-p .on').length;$('#n-cnt').textContent=n+' jugador'+(n===1?'':'es')}break;
-    case'ncancha':{t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const c=S.canchas.find(x=>x.id===t.dataset.v);if(c?.dia!=null)$('#n-f').value=nextDow(c.dia);if(c?.hora)document.querySelectorAll('#n-h button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.hora));break}
+    case'ncancha':{t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const c=S.canchas.find(x=>x.id===t.dataset.v);if(c?.dia!=null)$('#n-f').value=nextDow(c.dia);if(c?.hora)$('#n-hora').value=c.hora;break}
+    case'nquick':{const c=S.canchas.find(x=>x.id===t.dataset.v);document.querySelectorAll('#n-c button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.id));$('#n-f').value=nextDow(c.dia);$('#n-hora').value=c.hora||'19:00';document.querySelectorAll('.quick button').forEach(b=>b.classList.toggle('on',b===t));$('#n-p')?.scrollIntoView({behavior:'smooth',block:'start'});break}
     case'createm':{const c=S.canchas.find(x=>x.id===$('#n-c .on')?.dataset.v);const f=$('#n-f').value;if(!c||!f){toast('Elige cancha y fecha');return}
-      const m={id:'m'+uid(),fecha:f,hora:$('#n-h .on')?.dataset.v||'20:00',canchaId:c.id,fmt:c.formato,cupo:cupoDe(c),cuota:0,convocados:[],llamados:[...document.querySelectorAll('#n-p .on')].map(b=>b.dataset.id),nov:[],by:me().id,estado:'abierta',goals:[],board:{}};
+      const m={id:'m'+uid(),fecha:f,hora:$('#n-hora').value||'19:00',canchaId:c.id,fmt:c.formato,cupo:cupoDe(c),cuota:0,convocados:[],llamados:[...document.querySelectorAll('#n-p .on')].map(b=>b.dataset.id),nov:[],by:me().id,estado:'abierta',goals:[],board:{}};
       if(!m.llamados.length){toast('Elige al menos a un jugador');return}
       if(cierreDe(m)<=new Date()){toast('La fecha debe ser al menos en 2 días');return}
       S.matches.push(m);curMatch=m.id;save();page=null;tab='inicio';render();
