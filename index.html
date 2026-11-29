@@ -344,8 +344,9 @@ input.i.err{border-color:#FFB547;box-shadow:0 0 0 3px rgba(255,181,71,.25)}
 a.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#3DE0FF;color:#04121F;font-weight:900}
 .cupo{margin-top:4px}.cupo .cuh{display:flex;align-items:baseline;justify-content:space-between}.cupo .cuh b{font-size:17px;color:#F2F6FF}
 .cupo .cut{font-size:11px;font-weight:900;letter-spacing:1.5px;padding:3px 9px;border-radius:99px;background:rgba(255,181,71,.15);color:#FFB547}
-.cupo.full .cut{background:rgba(61,224,255,.15);color:#3DE0FF}
-.cupo:not(.full) .segbar i.on{background:linear-gradient(90deg,#B8770F,#FFB547)}
+.cupo.full .cut,.cupo.play .cut{background:rgba(61,224,255,.15);color:#3DE0FF}
+.cupo .segbar i.on{background:#3DE0FF}.cupo.short .segbar i.on{background:linear-gradient(90deg,#B8770F,#FFB547)}
+.cupo .segbar i.mn{position:relative}.cupo .segbar i.mn::after{content:'';position:absolute;right:-3px;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:#F2F6FF;opacity:.7}
 .cupo .cus{font-size:12px;color:#93A4C8;margin-top:6px}
 .cupo.big{margin-top:16px}.cupo.big .cuh b{font-size:20px}
 .espbox{margin-top:14px;padding:14px;border-radius:16px;border:1px dashed rgba(255,181,71,.5);background:rgba(255,181,71,.08)}.espbox b{display:block;color:#FFB547;font-size:15px}.espbox span{display:block;font-size:12px;color:#C9D6F2;margin-top:4px}
@@ -562,10 +563,14 @@ const esp=m=>m.espera=m.espera||[];
 const inEsp=(m,id)=>esp(m).findIndex(x=>x.id===id);
 function promote(m){m.subio=m.subio||{};while(m.convocados.length<m.cupo&&esp(m).length){const x=m.espera.shift();if(m.convocados.includes(x.id))continue;m.convocados.push(x.id);m.board[x.id]={team:x.team||'N'};m.subio[x.id]=1}}
 function toEsp(m,id,team){m.nov=(m.nov||[]).filter(x=>x!==id);if(inEsp(m,id)<0)esp(m).push({id,team})}
-const cupoBar=(m,big)=>{const n=m.convocados.length,full=n>=m.cupo,e=esp(m).length;
-  return`<div class="cupo${full?' full':''}${big?' big':''}"><div class="cuh"><b>${n} de ${m.cupo}</b><span class="cut">${full?'COMPLETA':'INCOMPLETA'}</span></div>
-  <div class="segbar${full?' full':''}">${Array.from({length:m.cupo},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>
-  <div class="cus">${full?(e?`Cupos llenos · ${e} en lista de espera`:'Cupos llenos'):`Faltan ${m.cupo-n} para completar`}</div></div>`};
+const minOf=m=>{const x=parseInt(String(m.fmt||'').split('vs')[1]||String(m.fmt||''),10);return Math.min(m.cupo,(x>0?x*2:m.cupo))};
+const cupoSt=m=>{const n=m.convocados.length,mn=minOf(m);return n>=m.cupo?'full':n>=mn?'play':'short'};
+const cupoBar=(m,big)=>{const n=m.convocados.length,st=cupoSt(m),mn=minOf(m),e=esp(m).length;
+  const lab={full:'COMPLETA',play:'SE JUEGA',short:'INCOMPLETA'}[st];
+  const sub=st==='full'?(e?`Cupos llenos · ${e} en lista de espera`:'Cupos llenos. Si alguien más confirma, queda en lista de espera.'):st==='play'?`Ya hay para jugar ${esc(m.fmt)}. Caben ${m.cupo-n} más.`:`Faltan ${mn-n} para jugar ${esc(m.fmt)}`;
+  return`<div class="cupo ${st}${big?' big':''}"><div class="cuh"><b>${n} de ${m.cupo}</b><span class="cut">${lab}</span></div>
+  <div class="segbar">${Array.from({length:m.cupo},(_,k)=>`<i class="${k<n?'on':''}${k===mn-1&&mn<m.cupo?' mn':''}"></i>`).join('')}</div>
+  <div class="cus">${sub}</div></div>`};
 const ST_LBL={va:'Va',nova:'No va',pend:'Pendiente',espera:'En espera',cancel:'Quitado del llamado',llamado:'Llamado'};
 const stOf=(m,id)=>m.convocados.includes(id)?'va':inEsp(m,id)>=0?'espera':(m.nov||[]).includes(id)?'nova':(m.llamados||[]).includes(id)?'pend':null;
 function logC(m,id,to,via){(m.log=m.log||[]).push({at:Date.now(),by:me()?.id||null,id,to,via})}
@@ -649,9 +654,9 @@ async function drawPitch(c,m,x,y,h,withBench){
     const N=bn('N'),B=bn('B');if(N.length||B.length){c.font=F.t(18,900);c.fillStyle=C_.mute;c.textAlign='center';c.fillText('CAMBIO',bx,y+22);c.fillText('CAMBIO',bx,y+h-8);c.textAlign='left';
       N.forEach((id,k)=>token(c,pl(id),'N',bx,y+80+k*118,34,gc(id),ball));B.forEach((id,k)=>token(c,pl(id),'B',bx,y+h-110-k*118,34,gc(id),ball))}}
   return pw}
-function cupoDraw(c,m,x,y,w){const n=m.convocados.length,full=n>=m.cupo,gap=6,sw=(w-gap*(m.cupo-1))/m.cupo;
+function cupoDraw(c,m,x,y,w){const n=m.convocados.length,st=cupoSt(m),full=st!=='short',gap=6,sw=(w-gap*(m.cupo-1))/m.cupo;
   c.font=F.t(30,800);c.fillStyle=C_.ink;c.fillText(`${n} de ${m.cupo} confirmados`,x,y);
-  c.font=F.t(20,900);const lab=full?'COMPLETA':'INCOMPLETA',lw=c.measureText(lab).width+28;rr(c,x+w-lw,y-28,lw,36,18);c.fillStyle=full?'rgba(61,224,255,.18)':'rgba(255,181,71,.18)';c.fill();c.fillStyle=full?C_.neon:C_.sol;c.fillText(lab,x+w-lw+14,y-3);
+  c.font=F.t(20,900);const lab={full:'COMPLETA',play:'SE JUEGA',short:'INCOMPLETA'}[st],lw=c.measureText(lab).width+28;rr(c,x+w-lw,y-28,lw,36,18);c.fillStyle=full?'rgba(61,224,255,.18)':'rgba(255,181,71,.18)';c.fill();c.fillStyle=full?C_.neon:C_.sol;c.fillText(lab,x+w-lw+14,y-3);
   for(let k=0;k<m.cupo;k++){rr(c,x+k*(sw+gap),y+18,sw,14,7);c.fillStyle=k<n?(full?C_.neon:C_.sol):'rgba(255,255,255,.12)';c.fill()}}
 async function imgBoard(m,conv){const{cv,c}=await canvasBase(1350),cn=cancha(m),fin=m.estado==='finalizado',s=score(m);
   c.font=F.t(24,900);c.fillStyle=C_.neon;c.fillText(conv?'CONVOCATORIA':(fin?'ASÍ QUEDÓ EL PARTIDO':'ALINEACIÓN'),60,82);
