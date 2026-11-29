@@ -517,7 +517,7 @@ function autoClose(){let ch=false;S.matches.forEach(m=>{if(m.estado==='abierta'&
 const APP_URL='https://diegopaz83.github.io/pnb-soccer-app/';
 function shareText(m){const c=cancha(m),d=new Date(m.fecha+'T12:00:00'),dia=d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'short'}).replace('.','').toUpperCase();
   return `CONVOCATORIA FUCHIBOL\n${dia} · ${fTime(m.hora)}\n${c.nombre} (${c.formato})${c.direccion?'\n'+c.direccion:''}\n\n¿Vas? Responde Sí o No en la app:\n${APP_URL}\n\nVan ${m.convocados.length} de ${m.cupo}. Se cierra ${fCierre(m)}. Si confirmas y no vas, igual pagas.`}
-const waLink=m=>'https://wa.me/?text='+encodeURIComponent(shareText(m));
+const waLink=m=>/android/i.test(navigator.userAgent)?'intent://send?text='+encodeURIComponent(shareText(m))+'#Intent;scheme=whatsapp;package=com.whatsapp;end':'https://wa.me/?text='+encodeURIComponent(shareText(m));
 const porCobrar=m=>m.estado==='finalizado'&&m.convocados.some(id=>!payMap(m)[id]);
 function myDebt(){const y=me();if(!y)return null;return finished().find(m=>m.convocados.includes(y.id)&&!payMap(m)[y.id])||null}
 function inicioList(){return[finished()[0],...upcoming().slice(0,2)].filter(Boolean)}
