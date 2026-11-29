@@ -379,6 +379,12 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 .respg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.respg button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#F2F6FF;font-weight:800}
 .respg button.on{border-color:#3DE0FF;background:rgba(61,224,255,.14)}
 .lgr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.lgr b{color:#F2F6FF}.lgr span{color:#3DE0FF;font-weight:700;font-size:13px}.lgr small{grid-column:1/-1;color:#93A4C8;font-size:12px}
+.rate4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rate4 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border-radius:18px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:#F2F6FF;text-align:center}
+.rate4 button .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center}.rate4 button.g .ic{background:rgba(61,224,255,.15);color:#3DE0FF}.rate4 button.b .ic{background:rgba(255,181,71,.15);color:#FFB547}
+.rate4 button b{font-size:17px}.rate4 button small{font-size:12px;color:#93A4C8;line-height:1.3}
+.rate4 button.g.on{border-color:#3DE0FF;background:rgba(61,224,255,.1)}.rate4 button.b.on{border-color:#FFB547;background:rgba(255,181,71,.1)}
+.rate4 button.picked{animation:pick .42s ease-out}.rate4 button.g.picked{box-shadow:0 0 0 3px rgba(61,224,255,.35),0 0 24px rgba(61,224,255,.5)}.rate4 button.b.picked{box-shadow:0 0 0 3px rgba(255,181,71,.35),0 0 24px rgba(255,181,71,.5)}
 .aw .sh{width:100%;margin-top:12px;min-height:46px;border-radius:14px;border:1px solid rgba(61,224,255,.4);background:transparent;color:#F2F6FF;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -399,13 +405,13 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v16';
+const KEY='fuchibol_club_v17';
 const CUPO={'5 vs 5':14,'7 vs 7':18};
 const ROL={ARQ:'Arquero',DEF:'Defensa',MED:'Medio',DEL:'Delantero'};
 const PIE=['Diestro','Zurdo','Ambidiestro'];
 const TEAM={N:'Negro',B:'Blanco'};
-const TAGS_OK=['Crack','Muralla','Pulmón','Cañonero'],GK_OK=['Pulpo','Gato','Volador','Líbero'];
-const TAGS_BAD=['Paquete','Chupón','Llegó tarde','Fantasma'],GK_BAD=['Tanga','Mantequilla','Colador','Estatua'];
+const TAGS_OK=['Crack','Muralla'],GK_OK=['Pulpo','Gato'];
+const TAGS_BAD=['Paquete','Llegó tarde'],GK_BAD=['Tanga','Colador'];
 const HEAD={Crack:n=>`${n} la rompió y nadie lo paró`,Muralla:n=>`Por donde estaba ${n} no pasó nadie`,Pulmón:n=>`${n} corrió por él y por tres más`,Cañonero:n=>`${n} sacó el cañón`,
 Paquete:n=>`${n}: más estorbo que ayuda`,Chupón:n=>`${n} todavía tiene el balón`,'Llegó tarde':n=>`${n} llegó al segundo tiempo`,Fantasma:n=>`¿Alguien vio a ${n}?`,
 Pulpo:n=>`${n} lo atajó todo`,Gato:n=>`${n} con reflejos de gato`,Volador:n=>`${n} voló a todas`,Líbero:n=>`${n} salió jugando desde el arco`,
@@ -464,31 +470,25 @@ function autoBoard(m,players){
 }
 const DEMO_PROOF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect width="300" height="420" rx="18" fill="#ffffff"/><rect width="300" height="90" rx="18" fill="#0B1736"/><text x="150" y="52" fill="#4EA8FF" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">COMPROBANTE DE PRUEBA</text><text x="150" y="140" fill="#0B1736" font-family="Arial" font-size="15" text-anchor="middle">Transferencia simulada</text><text x="150" y="200" fill="#0B1736" font-family="Arial" font-size="34" font-weight="700" text-anchor="middle">Fuchibol</text><text x="150" y="250" fill="#5B6680" font-family="Arial" font-size="13" text-anchor="middle">Imagen de ejemplo para probar el flujo</text><text x="150" y="272" fill="#5B6680" font-family="Arial" font-size="13" text-anchor="middle">No es un pago real</text><rect x="40" y="320" width="220" height="10" rx="5" fill="#E1E6EF"/><rect x="70" y="345" width="160" height="10" rx="5" fill="#E1E6EF"/></svg>');
 function seed(){
-  const P=[['Diego Paz','diego@fuchibol.co','MED',10,'Diestro',1],['Andrés Zapata','andres@fuchibol.co','DEF',4,'Diestro'],['Alejandro Murillo','alejo@fuchibol.co','DEL',9,'Zurdo'],['Camilo Rojas','camilo@fuchibol.co','ARQ',1,'Diestro'],['Julián Ortiz','julian@fuchibol.co','MED',8,'Zurdo'],['Felipe Castaño','felipe@fuchibol.co','DEF',3,'Zurdo'],['Santiago Vélez','santi@fuchibol.co','DEL',11,'Diestro'],['Mauricio Lenis','mauro@fuchibol.co','MED',6,'Diestro'],['Óscar Valencia','oscar@fuchibol.co','DEF',2,'Diestro'],['Juan David Mejía','juanda@fuchibol.co','DEL',7,'Ambidiestro'],['Carlos Ibarra','carlos@fuchibol.co','MED',14,'Diestro'],['Esteban Ríos','esteban@fuchibol.co','ARQ',12,'Diestro'],['Hernán Tovar','hernan@fuchibol.co','DEF',5,'Diestro'],['Ricardo Peña','ricardo@fuchibol.co','MED',16,'Zurdo'],['Daniel Cuero','dani@fuchibol.co','DEL',19,'Diestro'],['Luis F. Gil','luisf@fuchibol.co','DEF',15,'Diestro']]
-    .map(([nombre,email,rol,dorsal,pie,admin],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo:['p0','p2','p3','p5','p7','p9','p13','p15'].includes('p'+i)?'N':'B'}));
-  const canchas=[{id:'c1',nombre:'Sintética Valle del Lili',direccion:'Cra. 98 # 45-20, Cali',formato:'7 vs 7',valor:270000,llave:'@diegopaz',nequi:'3001234567',titular:'Diego Paz',notas:'Parqueadero gratis'},
-    {id:'c2',nombre:'Complejo Pasoancho',direccion:'Cl. 13 # 70-15, Cali',formato:'5 vs 5',valor:196000,llave:'3159876543',nequi:'3159876543',titular:'Diego Paz',notas:'Cancha 3, techada'}];
-  const all=P.map(p=>p.id);
-  const scores=[[2,1],[0,1],[3,3],[2,0],[1,2],[2,2],[3,1],[1,3],[3,2],[4,1],[1,2]];
-  const scorersN=['p2','p4','p0','p9','p2','p10'],scorersB=['p14','p6','p13','p14','p12'];
-  const matches=[];let d='2026-09-13';
-  scores.forEach(([a,b],k)=>{const c=canchas[k%3===2?1:0];const conv=c.formato==='5 vs 5'?all.slice(0,14):all;
-    const goals=[];for(let i=0;i<a;i++)goals.push({id:uid(),playerId:scorersN[(k+i)%scorersN.length],team:'N'});for(let i=0;i<b;i++)goals.push({id:uid(),playerId:scorersB[(k+Math.floor(i/2))%scorersB.length],team:'B'});
-    const m={id:'m'+k,fecha:d,hora:k%2?'19:00':'20:00',canchaId:c.id,fmt:c.formato,cupo:CUPO[c.formato],cuota:cuotaCalc(c.valor,conv.slice(0,CUPO[c.formato]).length),convocados:conv.slice(0,CUPO[c.formato]),estado:'finalizado',goals,board:{}};
-    autoBoard(m,P);matches.push(m);d=addDays(d,7)});
-  const nx={id:'mx',fecha:'2026-11-29',hora:'20:00',canchaId:'c1',fmt:'7 vs 7',cupo:18,cuota:cuotaCalc(270000,12),convocados:all.slice(0,12),estado:'cerrada',goals:[],board:{}};P.forEach(p=>{});autoBoard(nx,P);matches.push(nx);
-  const ny={id:'my',fecha:'2026-12-06',hora:'19:00',canchaId:'c2',fmt:'5 vs 5',cupo:14,cuota:0,convocados:['p0','p1','p3','p4','p5','p7','p8'],llamados:all.filter(x=>x!=='p15'),nov:['p6','p10'],estado:'abierta',goals:[],board:{}};autoBoard(ny,P);matches.push(ny);
+  const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel S','daniel@fuchibol.co','DEL',11,'Diestro',0,'B'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N']]
+    .map(([nombre,email,rol,dorsal,pie,admin,equipo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo}));
+  const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',valor:140000,llave:'',nequi:'3001234567',titular:'Julio Mosquera',notas:''}];
+  const all=P.map(p=>p.id),tm=id=>P.find(p=>p.id===id).equipo;
+  const hist=[['2026-11-02',[2,3],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']],['2026-11-09',[5,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p11']],['2026-11-16',[3,3],['p0','p1','p2','p3','p4','p5','p6','p7','p9','p10','p11']],['2026-11-23',[3,4],['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9','p10']]];
+  const shN=['p3','p9','p7','p5'],shB=['p6','p4','p1','p8'],matches=[];
+  hist.forEach(([fecha,[a,b],conv],k)=>{const goals=[];for(let i=0;i<a;i++)goals.push({id:uid(),playerId:shN[(k+Math.floor(i/2))%4],team:'N'});for(let i=0;i<b;i++)goals.push({id:uid(),playerId:shB[(k+Math.floor(i/2))%4],team:'B'});
+    const m={id:'m'+k,fecha,hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:cuotaCalc(140000,conv.length),convocados:conv,estado:'finalizado',goals,board:{}};conv.forEach(id=>m.board[id]={team:tm(id)});autoBoard(m,P);matches.push(m)});
+  const conv=['p0','p1','p2','p3','p4','p5','p6','p7','p8','p9'];
+  const nx={id:'mx',fecha:'2026-11-30',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:0,convocados:conv,llamados:all,nov:[],estado:'abierta',goals:[],board:{},by:'p1',log:conv.map((id,k)=>({at:Date.parse('2026-11-29T15:00:00-05:00')+k*6e4,by:id,id,to:'va',via:'app'}))};
+  conv.forEach(id=>nx.board[id]={team:tm(id)});autoBoard(nx,P);matches.push(nx);
+  const nz={id:'mz',fecha:'2026-12-07',hora:'19:00',canchaId:'c1',fmt:'5 vs 5',cupo:14,cuota:0,convocados:['p1','p2'],llamados:all,nov:[],estado:'abierta',goals:[],board:{p1:{team:'B'},p2:{team:'B'}},by:'p1',log:[]};autoBoard(nz,P);matches.push(nz);
   const pays=[];
-  matches.filter(m=>m.estado==='finalizado').forEach(m=>{const pend=m.fecha==='2026-11-22'?['p2','p5','p6','p9','p13']:[];const pay=m.convocados.filter(x=>!pend.includes(x));for(let i=0;i<pay.length;i+=4){const cv=pay.slice(i,i+4);pays.push({id:uid(),matchId:m.id,payerId:cv[0],cubre:cv,monto:m.cuota*cv.length,proof:SAMPLE,ts:dt(m.fecha).getTime()-864e5,estado:'verificado'})}});
-  let rs=7;const rnd=()=>(rs=(rs*9301+49297)%233280)/233280;
-  const lastM=matches.filter(m=>m.estado==='finalizado').pop();const votes={};
-  lastM.convocados.forEach(v=>{if(['p2','p5','p6'].includes(v)||rnd()<.3)return;const o=lastM.convocados.filter(x=>x!==v);
-    const vv=votes[v]={};
-    if(rnd()<.85){const t=['p14','p4','p11','p6'].filter(x=>x!==v)[Math.floor(rnd()*3)];(vv[t]=vv[t]||{}).good=TAGS_OK[Math.floor(rnd()*4)]}
-    if(rnd()<.75){const t=['p13','p15','p9'].filter(x=>x!==v)[Math.floor(rnd()*2)];vv[t]={};vv[t].bad=TAGS_BAD[Math.floor(rnd()*4)]}
-    if(rnd()<.4){const t=o[Math.floor(rnd()*o.length)];if(!vv[t])vv[t]={good:TAGS_OK[Math.floor(rnd()*4)]}}});
-  lastM.post={votes};
-  const torneos=[{id:'t1',nombre:'Torneo de noviembre',inicio:'2026-11-08',semanas:6}];
+  matches.filter(m=>m.estado==='finalizado').forEach(m=>{const pend=m.fecha==='2026-11-23'?['p3','p8','p10']:[];const pay=m.convocados.filter(x=>!pend.includes(x));for(let i=0;i<pay.length;i+=3){const cv=pay.slice(i,i+3);pays.push({id:uid(),matchId:m.id,payerId:cv[0],cubre:cv,monto:m.cuota*cv.length,proof:SAMPLE,ts:dt(m.fecha).getTime()+864e5,estado:'verificado'})}});
+  const lastM=matches.filter(m=>m.estado==='finalizado').pop(),isGK=id=>P.find(p=>p.id===id).rol==='ARQ';
+  const V=[['p0','p6','good'],['p0','p3','bad'],['p1','p6','good'],['p1','p8','bad'],['p2','p6','good'],['p2','p0','bad'],['p4','p2','good'],['p4','p3','bad'],['p5','p6','good'],['p7','p3','bad'],['p9','p0','bad'],['p9','p2','good'],['p10','p8','bad']];
+  const votes={};V.forEach(([v,t,k])=>{const list=k==='good'?(isGK(t)?['Pulpo','Gato']:['Crack','Muralla']):(isGK(t)?['Colador','Tanga']:['Llegó tarde','Paquete']);(votes[v]=votes[v]||{})[t]={[k]:list[(Number(v.slice(1))+Number(t.slice(1)))%2]}});
+  votes.p7.p3={bad:'Paquete'};lastM.post={votes};
+  const torneos=[{id:'t1',nombre:'Torneo de noviembre',inicio:'2026-11-02',semanas:5}];
   return {players:P,canchas,matches,pays,torneos,ses:null};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -659,23 +659,18 @@ async function imgResult(m){const{cv,c}=await canvasBase(1350),s=score(m),cn=can
   const res=s.N===s.B?'EMPATE':`GANÓ ${s.N>s.B?'NEGRO':'BLANCO'}`;c.font=F.t(28,900);const rw=c.measureText(res).width+48;rr(c,540-rw/2,486,rw,56,28);c.fillStyle=C_.neon;c.fill();c.fillStyle='#04121F';c.fillText(res,540,524);
   const scorers=t=>{const o={};m.goals.filter(x=>x.team===t&&x.playerId).forEach(x=>o[x.playerId]=(o[x.playerId]||0)+1);return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([id,n])=>first(pl(id))+(n>1?' ×'+n:'')).join(' · ')};
   c.font=F.t(24,600);c.fillStyle=C_.mute;['N','B'].forEach((t,i)=>{wrap(c,scorers(t)||'—',440).slice(0,2).forEach((l,k)=>c.fillText(l,i?810:270,600+k*32))});c.textAlign='left';
-  let y=700;const mv=postOpen(m)?mvpOf(m):null;
-  if(mv){const p=pl(mv.pid);rr(c,60,y,960,150,28);c.fillStyle='rgba(61,224,255,.1)';c.fill();c.lineWidth=2;c.strokeStyle=C_.neon;c.stroke();
-    c.beginPath();c.arc(140,y+75,50,0,7);c.fillStyle=(m.board?.[mv.pid]?.team)==='B'?'#fff':'#111';c.fill();c.strokeStyle=C_.neon;c.lineWidth=4;c.stroke();
-    c.fillStyle=(m.board?.[mv.pid]?.team)==='B'?'#0B1736':'#fff';c.font=F.d(40);c.textAlign='center';c.textBaseline='middle';c.fillText(String(p.dorsal||ini(p.nombre)),140,y+77);c.textAlign='left';c.textBaseline='alphabetic';
-    c.font=F.t(22,900);c.fillStyle=C_.neon;c.fillText('MVP DEL PARTIDO',220,y+52);c.font=F.d(58);c.fillStyle=C_.ink;c.fillText(fitText(c,(p.nombre||'').toUpperCase(),760),220,y+112);
-    c.font=F.t(24,600);c.fillStyle=C_.mute;c.textAlign='right';c.fillText(`${mv.tag} · ${mv.n} voto${mv.n>1?'s':''}`,990,y+52);c.textAlign='left';y+=186}
+  let y=700;
   if(postOpen(m)){const cnt={};flat(m).forEach(x=>{const k=x.k+'|'+x.pid+'|'+x.tag;cnt[k]=(cnt[k]||0)+1});const top3=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
-    if(top3.length){c.font=F.t(22,900);c.fillStyle=C_.mute;c.fillText('LO MÁS VOTADO',60,y);y+=24;
+    if(top3.length){c.font=F.t(22,900);c.fillStyle=C_.mute;c.fillText('TOP 3 DEL TERCER TIEMPO',60,y);y+=28;
       top3.forEach(([k,n])=>{const[kind,pid,tg]=k.split('|'),txt=HEAD[tg]?HEAD[tg](first(pl(pid))):first(pl(pid))+': '+tg,col=kind==='good'?C_.neon:C_.sol;
-        rr(c,60,y,960,104,22);c.fillStyle='rgba(255,255,255,.05)';c.fill();c.fillStyle=col;c.fillRect(60,y+18,6,68);
-        c.font=F.t(30,800);c.fillStyle=C_.ink;c.fillText(fitText(c,txt,820),90,y+48);c.font=F.t(22,700);c.fillStyle=col;c.fillText(`${tg} · ${n} voto${n>1?'s':''}`,90,y+82);y+=120})}}
+        rr(c,60,y,960,132,24);c.fillStyle='rgba(255,255,255,.05)';c.fill();c.fillStyle=col;c.fillRect(60,y+22,6,88);
+        c.font=F.t(34,800);c.fillStyle=C_.ink;c.fillText(fitText(c,txt,880),96,y+58);c.font=F.t(24,700);c.fillStyle=col;c.fillText(`${tg} · ${n} voto${n>1?'s':''}`,96,y+100);y+=148})}}
   footer(c,1350);return cv}
 /* ---------- hoja de compartir ---------- */
 let shareBlob=null,shareName='fuchibol.png',shareTxt='';
-async function sheetShare(kind,m){shareBlob=null;const title={board:'COMPARTIR PIZARRA',result:'COMPARTIR RESULTADOS',conv:'COMPARTIR CONVOCATORIA'}[kind];
+async function sheetShare(kind,m){shareBlob=null;const title={board:'COMPARTIR ALINEACIÓN',result:'COMPARTIR TERCER TIEMPO',conv:'COMPARTIR CONVOCATORIA'}[kind];
   shareTxt=kind==='result'?resultText(m):kind==='conv'?shareText(m):`Alineación ${dLong(m.fecha)} · ${fTime(m.hora)} · ${cancha(m).nombre}\n${matchUrl(m)}`;
-  shareName=`fuchibol-${kind==='board'?'pizarra':kind==='result'?'resultado':'convocatoria'}-${m.fecha}.png`;
+  shareName=`fuchibol-${kind==='board'?'alineacion':kind==='result'?'tercer-tiempo':'convocatoria'}-${m.fecha}.png`;
   sheet(`<h2>${title}</h2><div class="shprev" id="shprev"><span class="muted s">Generando imagen…</span></div>
   <button class="btn navy" data-act="shareimg" id="shbtn" disabled>Compartir imagen</button>
   <button class="btn gray" id="shdl" data-act="dlimg" style="display:none">Descargar imagen</button>
@@ -689,7 +684,7 @@ async function doShare(){if(!shareBlob)return;const f=new File([shareBlob],share
   await saveFile(shareBlob,shareName,'Imagen descargada. Súbela al grupo y pega el texto.')}
 async function saveFile(blob,name,msg){try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){try{await dl.save({filename:name,data:blob});toast(msg||'Descargado')}catch(e){if(e?.code!=='declined')toast('No se pudo descargar aquí. Ábrelo en el navegador.')}return}}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast(msg||'Descargado')}
-function resultText(m){const s=score(m),mv=postOpen(m)?mvpOf(m):null;return`#TERCER TIEMPO · ${dLong(m.fecha)}\nNegro ${s.N} – ${s.B} Blanco · ${s.N===s.B?'Empate':'Ganó '+(s.N>s.B?'Negro':'Blanco')}${mv?`\nMVP: ${first(pl(mv.pid))} (${mv.tag})`:''}\n\nVer y votar: ${matchUrl(m)}`}
+function resultText(m){const s=score(m);return`#TERCER TIEMPO · ${dLong(m.fecha)}\nNegro ${s.N} – ${s.B} Blanco · ${s.N===s.B?'Empate':'Ganó '+(s.N>s.B?'Negro':'Blanco')}\n\nVer y votar: ${matchUrl(m)}`}
 
 function render(){
   autoClose();
@@ -838,7 +833,7 @@ function vPizarra(){
     <span class="plabel" style="top:12px;background:#111;color:#fff">NEGRO · ${cnt('N')} JUG.</span><span class="plabel" style="bottom:12px;background:#fff;color:var(--navy)">BLANCO · ${cnt('B')} JUG.</span>
     ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}</div>
   <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):'Al lado de la cancha está el cambio de cada equipo. La alineación se acomoda sola según las posiciones.'}</p>
-  <div style="padding:0 16px;display:grid;gap:0"><button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir pizarra</button>${fin?`<button class="btn gray" data-act="shr" data-k="result" data-id="${m.id}">Compartir resultados</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
+  <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:postOpen(m)?`<button class="btn navy" data-act="shr" data-k="result" data-id="${m.id}">Compartir tercer tiempo</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
 }
 
 let draft=null;
@@ -947,11 +942,11 @@ function awards(m){if(!postOpen(m))return'';const P=post(m),y=me(),can=y&&m.conv
   ${can?`<button class="go" data-act="hintpitch">Llamar al VAR</button><p class="hn">Toca al que quieras en la cancha y ponle una etiqueta. Nadie sabrá que fuiste tú.</p>`:''}</section>`}
 function sheetPost(id){const m=S.matches.find(x=>x.id===boardM),p=pl(id),y=me(),open=postOpen(m),can=y&&m.convocados.includes(y.id)&&open&&y.id!==id,mine=y&&post(m).votes[y.id]?.[id]||{};
   const g=m.goals.filter(x=>x.playerId===id).length,team=m.board?.[id]?.team||'N',r=received(m,id);
-  const mix=`<div class="car mix">${[...tagsFor(id,'good').map(t=>['good',t]),...tagsFor(id,'bad').map(t=>['bad',t])].map(([k,t])=>`<button class="${k==='good'?'g':'b'}${mine[k]===t?' on':''}" data-act="givedirect" data-k="${k}" data-v="${esc(t)}" data-id="${id}"><span class="ic">${ticon(t)}</span><b>${esc(t)}</b><small>${esc(TDESC[t]||'')}</small></button>`).join('')}</div>`;
+  const mix=`<div class="rate4">${[...tagsFor(id,'good').map(t=>['good',t]),...tagsFor(id,'bad').map(t=>['bad',t])].map(([k,t])=>`<button class="${k==='good'?'g':'b'}${mine[k]===t?' on':''}" data-act="givedirect" data-k="${k}" data-v="${esc(t)}" data-id="${id}"><span class="ic">${ticon(t,26)}</span><b>${esc(t)}</b><small>${esc(TDESC[t]||'')}</small></button>`).join('')}</div>`;
   const got=[...Object.entries(r.good).map(([t,c])=>`<span class="tag ok" style="display:inline-flex;align-items:center;gap:4px">${ticon(t,14)}${esc(t)}${c>1?' · '+c:''}</span>`),...Object.entries(r.bad).map(([t,c])=>`<span class="tag no" style="display:inline-flex;align-items:center;gap:4px">${ticon(t,14)}${esc(t)}${c>1?' · '+c:''}</span>`)].join('');
   sheet(`<div style="display:flex;gap:12px;align-items:center">${av(p,'lg')}<div><div class="kick" style="color:var(--mute)">${TEAM[team]} · ${esc(ROL[p.rol])}</div><h2 style="font-size:26px;margin-top:4px">${esc(p.nombre.toUpperCase())}</h2><div class="s muted" style="margin-top:4px">${g} gol${g===1?'':'es'} en este partido</div></div></div>
   ${got?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">${got}</div>`:''}
-  ${can?`<label class="f">¿Qué hizo? <span class="xs muted" style="font-weight:500">· desliza</span></label>${mix}<p class="xs muted" style="margin:10px 0 0">Una sola etiqueta por jugador. Si eliges otra, reemplaza la anterior.</p>`:''}`)}
+  ${can?`<label class="f">¿Qué hizo?</label>${mix}<p class="xs muted" style="margin:10px 0 0">Una sola etiqueta por jugador. Si eliges otra, reemplaza la anterior.</p>`:''}`)}
 let galM=null,galIdx=0;
 function openGal(payId){const p0=S.pays.find(x=>x.id===payId);galM=p0.matchId;const list=S.pays.filter(x=>x.matchId===galM).sort((a,b)=>a.ts-b.ts);galIdx=Math.max(0,list.findIndex(x=>x.id===payId));drawGal()}
 function drawGal(){const m=S.matches.find(x=>x.id===galM),c=cancha(m),list=S.pays.filter(x=>x.matchId===galM).sort((a,b)=>a.ts-b.ts);if(!list.length){close();return}
@@ -1008,13 +1003,13 @@ function placeIn(m,id,t){const used=new Set(Object.entries(m.board).filter(([k,b
   const onTeam=Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===t&&b.x!=null).length;if(onTeam<sl.length){m.board[id]={team:t,...slotXY(m,t,onTeam)};return true}
   m.board[id]={team:t};return false}
 
-function bindPitch(){const pitch=$('#pitch');if(!pitch)return;const adm=isAdmin();
+function bindPitch(){const pitch=$('#pitch');if(!pitch)return;const adm=isAdmin(),bm=S.matches.find(x=>x.id===boardM),edit=adm&&bm&&bm.estado!=='finalizado';
   document.querySelectorAll('#bcol .tk').forEach(tk=>tk.addEventListener('click',()=>{if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)}));
   pitch.querySelectorAll('.tk').forEach(tk=>{let sx,sy,mv=false,down=false;
-    tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;if(adm){tk.setPointerCapture(e.pointerId);tk.classList.add('drag')}});
-    tk.addEventListener('pointermove',e=>{if(!adm||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect();tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
+    tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;if(edit){tk.setPointerCapture(e.pointerId);tk.classList.add('drag')}});
+    tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect();tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
     tk.addEventListener('pointerup',()=>{down=false;tk.classList.remove('drag');const m=S.matches.find(x=>x.id===boardM),id=tk.dataset.id;
-      if(mv&&adm&&m.estado!=='finalizado'){const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()}});
+      if(mv&&edit){const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()}});
     tk.addEventListener('click',()=>{if(mv)return;if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)});
     tk.addEventListener('pointercancel',()=>{down=false;tk.classList.remove('drag')})})}
 
