@@ -1,4 +1,4 @@
-const CACHE = 'fuchibol-v13';
+const CACHE = 'fuchibol-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './img/estadio.jpg', './img/esquina.jpg', './img/balon.jpg', './img/guayos.jpg', './img/cancha.jpg',
   './img/icon-192.png', './img/icon-512.png', './img/logo.png'];
