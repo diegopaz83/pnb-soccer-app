@@ -365,6 +365,7 @@ a.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;text-dec
 .trow.ghost{position:fixed;z-index:70;pointer-events:none;background:#14244A;border:1px solid #3DE0FF;border-radius:12px;padding:6px 8px;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:rotate(-2deg)}
 .pwrap{display:flex;gap:6px;margin:14px 12px 0}.pwrap .pitch{margin:0;flex:1;min-width:0}
 .tk.tgt .c,.bchip.tgt{box-shadow:0 0 0 4px #3DE0FF,0 0 18px #3DE0FF}.bchip.drag{position:relative;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.awh{display:flex;align-items:center;justify-content:space-between;gap:10px}.awh h2{margin:0;font-size:30px;white-space:nowrap}.awsh{flex:none;min-height:36px;padding:0 16px;width:auto;margin:0}.awsh:disabled{opacity:.45}
 .bstrip{margin:8px 12px 0;padding:10px 12px;border-radius:16px;background:#0F1D3D;border:1px dashed #2A3D6B;transition:.15s}.bstrip.hot{border-color:#3DE0FF;background:#123063}
 .bh{font-size:10px;font-weight:900;letter-spacing:2px;color:#93A4C8;margin-bottom:6px}
 .brow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}.brow .bt{width:54px;font-size:10px;font-weight:800;letter-spacing:1px;color:#C9D6F2}.brow .be{font-size:12px;color:#93A4C8}
@@ -899,7 +900,7 @@ function vPizarra(){
     <span class="plabel" style="top:12px;background:#111;color:#fff">NEGRO · ${cnt('N')} JUG.</span><span class="plabel" style="bottom:12px;background:#fff;color:var(--navy)">BLANCO · ${cnt('B')} JUG.</span>
     ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}
   <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'En la cancha siempre van '+slotsFor(m).length+' por equipo. Arrastra un jugador encima de otro para cambiarlos, o tócalo para ver opciones.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
-  <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:postOpen(m)?`<button class="btn navy" data-act="shr" data-k="result" data-id="${m.id}">Compartir tercer tiempo</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
+  <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
 }
 
 let draft=null;
@@ -1033,10 +1034,11 @@ function awards(m){if(!postOpen(m))return'';const P=post(m),y=me(),can=y&&m.conv
     if(!r.length)return'<div class="t3e">Nadie ha calificado todavía. Sé el primero.</div>';
     return`<div class="t3">${r.map(([key,n],i)=>{const[k,pid,tg]=key.split('|'),p=pl(pid);return`<div class="t3r ${k==='good'?'g':'b'}" data-act="tok" data-id="${pid}">${av(p)}<div class="tx"><b>${esc(HEAD[tg]?HEAD[tg](first(p)):first(p)+': '+tg)}</b><small><span class="ch">${ticon(tg,13)}${esc(tg)}</span>${n} voto${n>1?'s':''}</small></div></div>`}).join('')}</div>`};
   const left=can?m.convocados.filter(id=>id!==y.id&&!ratedBy(m,y.id).includes(id)).length:0,done=can&&!left;
-  return`<section class="aw"><span class="live"><i></i>EN VIVO</span><h2>#TERCER TIEMPO</h2><p class="sub">Lo que dejó el partido. Es anónimo y se borra cuando arranque el próximo.</p>
+  const need=Math.floor(tot/2)+1,past=dt(m.fecha,m.hora||'19:00').getTime()+2*36e5<Date.now(),shOk=past&&voters>=need;
+  return`<section class="aw"><span class="live"><i></i>EN VIVO</span><div class="awh"><h2>#TERCER TIEMPO</h2><button class="btn sm ${shOk?'navy':'gray'} awsh" data-act="shr" data-k="result" data-id="${m.id}" ${shOk?'':'disabled'}>Compartir</button></div><p class="sub">Lo que dejó el partido. Es anónimo y se borra cuando arranque el próximo.</p>
   ${top3()}
   <div class="bar">${Array.from({length:tot},(_,i)=>`<i class="${i<voters?'on':''}"></i>`).join('')}</div>
-  <div class="meta"><span>Votaron ${voters} de ${tot}</span><span>${nx?'Cierra '+esc(fShort(nx.fecha)):'Cierra al próximo partido'}</span></div>
+  <div class="meta"><span>Votaron ${voters} de ${tot}${shOk?'':` · se comparte con ${need}`}</span><span>${nx?'Cierra '+esc(fShort(nx.fecha)):'Cierra al próximo partido'}</span></div>
   ${can?`<button class="go" data-act="hintpitch">Llamar al VAR</button><p class="hn">Toca al que quieras en la cancha y ponle una etiqueta. Nadie sabrá que fuiste tú.</p>`:''}</section>`}
 function sheetPost(id){const m=S.matches.find(x=>x.id===boardM),p=pl(id),y=me(),open=postOpen(m),can=y&&m.convocados.includes(y.id)&&open&&y.id!==id,mine=y&&post(m).votes[y.id]?.[id]||{};
   const g=m.goals.filter(x=>x.playerId===id).length,team=m.board?.[id]?.team||'N',r=received(m,id);
