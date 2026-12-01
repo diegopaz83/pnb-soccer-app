@@ -421,7 +421,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v24';
+const KEY='fuchibol_club_v25';
 const CUPO={'5 vs 5':12,'7 vs 7':16};
 const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
 const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
@@ -514,12 +514,12 @@ function seed(){
   const votes={};V.forEach(([v,t,k])=>{const list=k==='good'?(isGK(t)?['Pulpo','Gato']:['Crack','Muralla']):(isGK(t)?['Colador','Tanga']:['Llegó tarde','Paquete']);(votes[v]=votes[v]||{})[t]={[k]:list[(Number(v.slice(1))+Number(t.slice(1)))%2]}});
   votes.p7.p3={bad:'Paquete'};lastM.post={votes};
   const torneos=[{id:'t1',nombre:'Torneo de noviembre',inicio:'2026-11-02',semanas:5}];
-  return {players:P,canchas,matches,pays,torneos,ses:null};
+  return {players:P,canchas,matches,pays,torneos,pend:[{id:'rq1',nombre:'Juan Pablo',via:'celular',contacto:'300 123 4567',at:Date.parse('2026-12-01T16:40:00-05:00')}],ses:null};
 }
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.players)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Sin espacio: usa imágenes más livianas')}};
-let tab='inicio',page=null,curMatch=null,filt=null,landStep=null,deepId=(location.hash.match(/^#\/partido\/([\w-]+)/)||[])[1]||null;
+let tab='inicio',page=null,curMatch=null,filt=null,landStep=/^#\/unirme/.test(location.hash)?'join':null,joinVia='google',deepId=(location.hash.match(/^#\/partido\/([\w-]+)/)||[])[1]||null;
 
 const pl=id=>S.players.find(p=>p.id===id);
 const me=()=>S.ses?.mode==='player'?pl(S.ses.id):null;
@@ -918,12 +918,35 @@ function vYo(){
   ${installCard()}<div style="padding:0 16px"><button class="btn link" data-act="logout">Cerrar sesión · ${esc(p.email)}</button></div>`;
 }
 
+const VIA={google:'Google',correo:'Correo',celular:'Celular'};
+const invText=()=>'Únete al grupo de fútbol en Fuchibol. Regístrate aquí y te apruebo: '+APP_URL+'#/unirme';
+const invLink=()=>/android/i.test(navigator.userAgent)?'intent://send?text='+encodeURIComponent(invText())+'#Intent;scheme=whatsapp;package=com.whatsapp;end':'https://wa.me/?text='+encodeURIComponent(invText());
+function admPlayers(){const pend=S.pend||[],ps=S.players.filter(p=>!p.invitado).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  return`${pend.length?`<section class="card"><h3>Solicitudes <span class="tag wait">${pend.length}</span></h3>${pend.map(r=>`<div class="li"><span class="av">${esc(ini(r.nombre))}</span><div class="nm">${esc(r.nombre)}<small>${VIA[r.via]} · ${esc(r.contacto)}</small></div><button class="btn sm gray" data-act="rej" data-id="${r.id}">No</button><button class="btn sm navy" data-act="apr" data-id="${r.id}">Aprobar</button></div>`).join('')}</section>`:''}
+  <section class="card"><h3>Jugadores <small>${ps.length}</small><button class="btn sm navy" data-act="pedit" data-id="">+ Nuevo</button></h3>
+  <a class="btn wa" href="${invLink()}" target="_blank" rel="noopener">Invitar al grupo de WhatsApp</a>
+  <p class="xs muted" style="margin:6px 0 4px">Cada uno se registra con Google, su correo o su celular, y tú lo apruebas aquí. Nadie entra sin tu aprobación.</p>
+  ${ps.map(p=>`<button class="li" data-act="pedit" data-id="${p.id}">${av(p)}<div class="nm">${esc(p.nombre)}${p.apodo?` <span class="muted">· ${esc(p.apodo)}</span>`:''}<small>${esc(ROL[p.rol]||'')}${p.dorsal!==''&&p.dorsal!=null?' · #'+esc(p.dorsal):''} · ${TEAM[p.equipo||'N']}${p.admin?' · Admin':''}${p.cuenta?' · '+VIA[p.cuenta.via]:''}</small></div><span class="muted">›</span></button>`).join('')}</section>`}
+function sheetP(id){const p=pl(id)||{id:'',nombre:'',apodo:'',email:'',tel:'',rol:'MED',pie:'Diestro',dorsal:'',equipo:'N',admin:false};pe={...p};
+  const o=(k,list)=>`<div class="opts" data-k="${k}" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map(([v,l])=>`<button class="${String(pe[k])===String(v)?'on':''}" data-act="pset" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const f=(k,l,ex='')=>`<label class="f">${l}<input class="i" id="pe-${k}" value="${esc(p[k]??'')}" ${ex}></label>`;
+  sheet(`<h2>${id?'EDITAR JUGADOR':'NUEVO JUGADOR'}</h2>${f('nombre','Nombre')}${f('apodo','Apodo','maxlength="16" placeholder="Como sale en la pizarra"')}
+  <label class="f">Posición</label>${o('rol',Object.entries(ROL))}<label class="f">Pierna</label>${o('pie',PIE.map(x=>[x,x]))}<label class="f">Equipo habitual</label>${o('equipo',[['N','Negro'],['B','Blanco']])}
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px">${f('dorsal','Número','type="number" inputmode="numeric" min="0" max="99"')}${f('tel','Celular','type="tel" inputmode="tel"')}</div>${f('email','Correo','type="email"')}
+  ${p.id&&p.id===me()?.id?'':`<label class="f">Administrador</label>${o('admin',[['false','No'],['true','Sí']])}`}
+  ${p.cuenta?`<p class="xs muted" style="margin:8px 0 0">Entra con ${VIA[p.cuenta.via]} · ${esc(p.cuenta.contacto)}</p>`:''}
+  <button class="btn navy" data-act="psave" data-id="${p.id}">Guardar</button>`)}
+let pe=null;
+function sheetApr(r){const free=S.players.filter(p=>!p.invitado&&!p.cuenta).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  sheet(`<h2>¿QUIÉN ES ${esc(r.nombre.toUpperCase())}?</h2><p class="muted s" style="margin:4px 0 0">${VIA[r.via]} · ${esc(r.contacto)}. Desde ahora solo esta cuenta entra como ese jugador.</p>
+  <div class="fsec">Es alguien del grupo</div><div class="swl">${free.map(p=>`<button class="bchip ${p.equipo||'N'}" data-act="aprto" data-id="${r.id}" data-p="${p.id}"><i>${esc(p.dorsal||ini(p.nombre))}</i>${esc(first(p))}</button>`).join('')||'<span class="muted s">Todos ya tienen cuenta.</span>'}</div>
+  <button class="btn gray" data-act="aprto" data-id="${r.id}" data-p="">Es nuevo: crear su ficha</button>`)}
 function vAdmin(){
   return `<section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:40% 55%"><div class="in">${topbar()}<h1 class="d" style="font-size:36px;margin-top:40px">ADMINISTRAR</h1></div></section>
   <section class="card"><h3>Canchas <button class="btn sm navy" data-act="cancha">+ Nueva</button></h3>${S.canchas.map(c=>`<button class="li" data-act="cancha" data-id="${c.id}"><div class="nm">${esc(c.nombre)}<small>${esc(c.formato)} · hasta ${cupoDe(c)} · ${cop(c.valor)}${c.dia!=null?' · '+diaPl(c.dia)+' '+fTime(c.hora||'19:00'):''}</small></div><span class="muted">›</span></button>`).join('')}</section>
   <section class="card"><h3>Partidos <button class="btn sm navy" data-act="newm">+ Nuevo</button></h3>${[...S.matches].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,8).map(m=>{const s=score(m);return`<button class="li" data-act="score" data-id="${m.id}"><div class="nm">${esc(fShort(m.fecha))} · ${esc(fTime(m.hora))}<small>${esc(cancha(m).nombre)} · ${m.convocados.length}/${m.cupo} · ${m.estado==='finalizado'?`Final ${s.N}-${s.B}`:m.estado==='cancelada'?'Cancelado · '+esc(motivoTxt(m)):m.estado==='abierta'?'Convocatoria abierta':'Cerrada · cuota '+cop(m.cuota)}</small></div><span class="muted">›</span></button>`}).join('')}</section>
   <section class="card"><h3>Torneos <button class="btn sm navy" data-act="newt">+ Nuevo</button></h3>${S.torneos.map(t=>`<div class="li"><div class="nm">${esc(t.nombre)}<small>Desde ${esc(fDM(t.inicio))} · ${t.semanas} semanas</small></div></div>`).join('')||'<div class="empty">Sin torneos.</div>'}</section>
-  <section class="card"><h3>Administradores</h3>${S.players.filter(p=>!p.invitado).map(p=>`<div class="li">${av(p)}<div class="nm">${esc(p.nombre)}<small>${esc(p.email)}</small></div>${p.id!==me().id?`<button class="btn sm ${p.admin?'bad':'gray'}" data-act="tadmin" data-id="${p.id}">${p.admin?'Quitar':'Hacer admin'}</button>`:'<span class="tag ok">Tú</span>'}</div>`).join('')}</section>
+  ${admPlayers()}
   <section class="card"><h3>Datos del prototipo</h3><p class="s muted" style="margin:6px 0 0">Todo se guarda solo en este celular. Descarga un respaldo antes de pasar a la versión con servidor, o cárgalo en otro celular.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn sm gray" data-act="exportjson">Descargar respaldo</button><label class="btn sm gray" style="cursor:pointer">Cargar respaldo<input type="file" id="importIn" accept="application/json,.json" hidden></label></div>
   <button class="btn link" data-act="resetdemo">Reiniciar datos de prueba</button></section>`;
@@ -933,11 +956,20 @@ function renderLanding(){
   const ps=S.players.filter(p=>!p.invitado);
   $('#app').innerHTML=`<div class="app land" style="padding-bottom:0"><section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:35% 45%"><div class="in">${crest(120)}<p style="margin:8px 0 0;color:#DCE3F2;max-width:300px">Lunes y miércoles de fútbol. Confirma, paga y mira cómo va el torneo.</p></div></section>
   <div style="background:var(--bg);border-radius:28px 28px 0 0;padding:22px 18px 28px">
-  ${landStep==='player'?`<button class="back" data-act="land" data-v="">‹ Volver</button><b style="display:block;font-size:17px">Entra con tu correo</b>
-    <input class="i" id="email" type="email" autocomplete="email" placeholder="tucorreo@gmail.com"><button class="btn navy" data-act="login">Entrar</button>
+  ${landStep==='join'?`<button class="back" data-act="land" data-v="">‹ Volver</button><b style="display:block;font-size:20px" class="d">ÚNETE AL GRUPO</b>
+    <p class="muted s" style="margin:4px 0 0">Te registras y el admin te aprueba. Después entras con la misma cuenta.</p>
+    <label class="f">¿Cómo vas a entrar?</label><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['google','Google'],['correo','Otro correo'],['celular','Celular']].map(([v,l])=>`<button class="${joinVia===v?'on':''}" data-act="jvia" data-v="${v}">${l}</button>`).join('')}</div>
+    <label class="f">Tu nombre<input class="i" id="j-n" placeholder="Como te conocen en el grupo"></label>
+    <label class="f">${joinVia==='celular'?'Tu celular':joinVia==='google'?'Tu cuenta de Google':'Tu correo'}<input class="i" id="j-c" ${joinVia==='celular'?'type="tel" inputmode="tel" placeholder="300 000 0000"':'type="email" placeholder="'+(joinVia==='google'?'tucorreo@gmail.com':'tucorreo@hotmail.com')+'"'}></label>
+    <p class="muted xs" style="margin:8px 0 0">${joinVia==='celular'?'Te llega un código por SMS para confirmar que es tu número.':joinVia==='google'?'Entras con tu cuenta de Google, sin clave nueva.':'Te llega un código a tu correo.'}</p>
+    <button class="btn navy" data-act="joinreq">Enviar solicitud</button>`
+  :landStep==='sent'?`<b style="display:block;font-size:22px" class="d">SOLICITUD ENVIADA</b><p class="s" style="margin:8px 0 0">Listo. Cuando el admin te apruebe, entras con la misma cuenta y ya apareces en las convocatorias.</p><button class="btn gray" data-act="land" data-v="">Volver</button>`
+  :landStep==='player'?`<button class="back" data-act="land" data-v="">‹ Volver</button><b style="display:block;font-size:17px">Entra con tu cuenta</b>
+    <input class="i" id="email" type="email" autocomplete="email" placeholder="Tu correo o celular"><button class="btn navy" data-act="login">Entrar</button>
+    <button class="btn link" data-act="land" data-v="join">¿Primera vez? Regístrate</button>
     <p class="muted xs" style="margin:14px 0 0">Prueba de usabilidad: toca un jugador para entrar como él.</p><div class="who">${ps.filter(p=>!p.admin).slice(0,8).map(p=>`<button data-act="as" data-id="${p.id}">${av(p,'sm')}${esc(first(p))}</button>`).join('')}</div>`
   :`<div class="kick" style="color:var(--mute)">ENTRAR COMO</div>
-    <button class="role" data-act="land" data-v="player"><span class="ic" style="background:var(--navy);color:#fff"><svg width="22" height="22"><use href="#t-me"/></svg></span><span style="flex:1"><b>Jugador</b><span>Con tu correo. Confirmas, pagas y editas tu ficha.</span></span><span class="muted">›</span></button>
+    <button class="role" data-act="land" data-v="player"><span class="ic" style="background:var(--navy);color:#fff"><svg width="22" height="22"><use href="#t-me"/></svg></span><span style="flex:1"><b>Jugador</b><span>Con tu cuenta o regístrate. Confirmas, pagas y editas tu ficha.</span></span><span class="muted">›</span></button>
     <button class="role" data-act="as" data-id="${esc(ps.find(p=>p.admin)?.id||'')}"><span class="ic" style="background:var(--sky);color:var(--navy)"><svg width="22" height="22"><use href="#i-shield"/></svg></span><span style="flex:1"><b>Administrador</b><span>Canchas, partidos, invitados, torneos y pagos.</span></span><span class="muted">›</span></button>
     <button class="role" data-act="visor" style="background:transparent;border:1.5px dashed #C3CBDA"><span class="ic" style="background:var(--line);color:var(--mute)"><svg width="22" height="22"><use href="#i-eye"/></svg></span><span style="flex:1"><b>Invitado</b><span>Solo mirar: partido, quién va y resultados.</span></span><span class="muted">›</span></button>
     
@@ -1056,10 +1088,13 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 async function shrink(file,max){const u=URL.createObjectURL(file),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);return cv.toDataURL('image/jpeg',.8)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copiado')}catch(e){toast(t)}}
 function enterAs(id){S.ses={mode:'player',id};tab='inicio';page=null;draft=null;landStep=null;save();render();scrollTo(0,0)}
-function login(e){e=String(e||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escribe un correo válido');return}
-  let p=S.players.find(x=>x.email===e);
-  if(!p){p={id:'p'+uid(),email:e,nombre:e.split('@')[0].replace(/[._-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),rol:'MED',pie:'Diestro',dorsal:'',apodo:'',foto:'',tel:'',admin:false,equipo:'N'};S.players.push(p);enterAs(p.id);tab='yo';render();toast('Bienvenido. Completa tu ficha.');return}
-  enterAs(p.id)}
+const digits=v=>String(v||'').replace(/\D/g,'');
+function login(e){e=String(e||'').trim().toLowerCase();
+  if(!e.includes('@')&&digits(e).length>=10){const d=digits(e).slice(-10),p=S.players.find(x=>digits(x.tel).slice(-10)===d);if(p){enterAs(p.id);return}if((S.pend||[]).some(r=>digits(r.contacto).slice(-10)===d)){toast('Tu solicitud está pendiente. El admin te aprueba pronto.');return}toast('No estás registrado. Toca "¿Primera vez? Regístrate".');return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escribe un correo o celular válido');return}
+  const p=S.players.find(x=>x.email===e);if(p){enterAs(p.id);return}
+  if((S.pend||[]).some(r=>r.contacto.toLowerCase()===e)){toast('Tu solicitud está pendiente. El admin te aprueba pronto.');return}
+  toast('No estás registrado. Toca "¿Primera vez? Regístrate".')}
 function syncDraft(){if(!draft)return;['nombre','apodo','dorsal','tel'].forEach(k=>{const el=$('#f-'+k);if(el)draft[k]=el.value})}
 function placeIn(m,id,t){const used=new Set(Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===t&&b.x!=null).map(([k,b])=>Math.round(b.x)+','+Math.round(b.y)));
   const sl=slotsFor(m);for(let i=0;i<sl.length;i++){const xy=slotXY(m,t,i);if(!used.has(Math.round(xy.x)+','+Math.round(xy.y))){m.board[id]={team:t,...xy};return true}}
@@ -1214,6 +1249,23 @@ document.addEventListener('click',async e=>{
     case'closeok':{const m=S.matches.find(x=>x.id===id);closeConv(m);save();close();render();toast('Convocatoria cerrada. Cuota fijada.');break}
     case'newt':sheet(`<h2>NUEVO TORNEO</h2><p class="muted s" style="margin:4px 0 0">Cuenta partidos ganados por Negro y Blanco.</p><label class="f">Nombre<input class="i" id="t-n" placeholder="Ej. Torneo de diciembre"></label><label class="f">Empieza<input class="i" id="t-i" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label class="f">Semanas<input class="i" id="t-s" type="number" inputmode="numeric" value="6" min="1" max="52"></label><button class="btn navy" data-act="savet">Crear torneo</button>`);break;
     case'savet':{const n=$('#t-n').value.trim()||'Torneo';const i=$('#t-i').value;const w=Number($('#t-s').value)||6;if(!i){toast('Elige la fecha');return}S.torneos.push({id:'t'+uid(),nombre:n,inicio:i,semanas:w});filt='tor';save();close();render();toast('Torneo creado');break}
+    case'jvia':joinVia=t.dataset.v;renderLanding();break;
+    case'joinreq':{const n=$('#j-n').value.trim(),c=$('#j-c').value.trim();if(!n){toast('Escribe tu nombre');return}
+      if(joinVia==='celular'?digits(c).length<10:!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)){toast(joinVia==='celular'?'Escribe tu celular':'Escribe tu correo');return}
+      (S.pend=S.pend||[]).push({id:'rq'+uid(),nombre:n,via:joinVia,contacto:joinVia==='celular'?c:c.toLowerCase(),at:Date.now()});save();landStep='sent';renderLanding();break}
+    case'apr':sheetApr((S.pend||[]).find(r=>r.id===id));break;
+    case'rej':S.pend=(S.pend||[]).filter(r=>r.id!==id);save();render();toast('Solicitud rechazada');break;
+    case'aprto':{const r=S.pend.find(x=>x.id===id);let p=pl(t.dataset.p);
+      if(!p){p={id:'p'+uid(),nombre:r.nombre,email:'',rol:'MED',pie:'Diestro',dorsal:'',apodo:'',foto:'',tel:'',admin:false,equipo:'N'};S.players.push(p)}
+      p.cuenta={via:r.via,contacto:r.contacto};if(r.via==='celular')p.tel=r.contacto;else p.email=r.contacto;
+      S.pend=S.pend.filter(x=>x.id!==id);save();close();render();toast(first(p)+' ya puede entrar');if(!t.dataset.p)setTimeout(()=>sheetP(p.id),300);break}
+    case'pedit':sheetP(id);break;
+    case'pset':{t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));pe[t.dataset.k]=t.dataset.k==='admin'?t.dataset.v==='true':t.dataset.v;break}
+    case'psave':{const v=k=>($('#pe-'+k)?.value||'').trim(),n=v('nombre');if(!n){toast('Escribe el nombre');return}
+      const d={...pe,nombre:n,apodo:v('apodo'),dorsal:v('dorsal'),tel:v('tel'),email:v('email').toLowerCase()};
+      if(d.email&&S.players.some(x=>x.id!==d.id&&x.email===d.email)){toast('Ese correo ya es de otro jugador');return}
+      if(d.id){const i=S.players.findIndex(x=>x.id===d.id);S.players[i]={...S.players[i],...d}}else S.players.push({...d,id:'p'+uid(),foto:''});
+      if(!S.players.some(x=>x.admin)){toast('Debe quedar al menos un admin');return}save();close();render();toast('Jugador guardado');break}
     case'tadmin':{const p=pl(id);p.admin=!p.admin;save();render();break}
   }
 });
