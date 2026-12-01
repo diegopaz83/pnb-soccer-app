@@ -413,7 +413,7 @@ a.btn.gray{display:flex;align-items:center;justify-content:center;text-decoratio
 </defs></svg>
 <script>
 {
-const KEY='fuchibol_club_v21';
+const KEY='fuchibol_club_v22';
 const CUPO={'5 vs 5':12,'7 vs 7':16};
 const cupoDe=c=>Number(c.cupo)||CUPO[c.formato]||16;
 const diaPl=d=>{const n=DIAS[d].toLowerCase();return /s$/.test(n)?n:n+'s'};
@@ -482,8 +482,8 @@ function autoBoard(m,players){
 }
 const DEMO_PROOF='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect width="300" height="420" rx="18" fill="#ffffff"/><rect width="300" height="90" rx="18" fill="#0B1736"/><text x="150" y="52" fill="#4EA8FF" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">COMPROBANTE DE PRUEBA</text><text x="150" y="140" fill="#0B1736" font-family="Arial" font-size="15" text-anchor="middle">Transferencia simulada</text><text x="150" y="200" fill="#0B1736" font-family="Arial" font-size="34" font-weight="700" text-anchor="middle">Fuchibol</text><text x="150" y="250" fill="#5B6680" font-family="Arial" font-size="13" text-anchor="middle">Imagen de ejemplo para probar el flujo</text><text x="150" y="272" fill="#5B6680" font-family="Arial" font-size="13" text-anchor="middle">No es un pago real</text><rect x="40" y="320" width="220" height="10" rx="5" fill="#E1E6EF"/><rect x="70" y="345" width="160" height="10" rx="5" fill="#E1E6EF"/></svg>');
 function seed(){
-  const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel S','daniel@fuchibol.co','DEL',11,'Diestro',0,'B'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N']]
-    .map(([nombre,email,rol,dorsal,pie,admin,equipo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:'',foto:'',tel:'',equipo}));
+  const P=[['Diego','diego@fuchibol.co','ARQ',1,'Diestro',1,'N'],['Julio','julio@fuchibol.co','MED',8,'Diestro',1,'B'],['Andrés','andres@fuchibol.co','ARQ',12,'Diestro',0,'B'],['Jake','jake@fuchibol.co','DEL',9,'Diestro',0,'N'],['Kina','kina@fuchibol.co','MED',10,'Zurdo',0,'B'],['William','william@fuchibol.co','DEF',4,'Diestro',0,'N'],['Daniel Solarte','daniel.solarte@fuchibol.co','DEL',11,'Diestro',0,'B','Daniel S'],['Guzmán','guzman@fuchibol.co','DEF',3,'Diestro',0,'N'],['Oswaldo','oswaldo@fuchibol.co','MED',6,'Diestro',0,'B'],['Coley','coley@fuchibol.co','DEL',7,'Zurdo',0,'N'],['Sebastián','sebastian@fuchibol.co','MED',14,'Diestro',0,'B'],['José','jose@fuchibol.co','DEF',2,'Diestro',0,'N'],['Dylan','dylan@fuchibol.co','DEL',17,'Diestro',0,'N'],['Daniel Aguilar','daniel.aguilar@fuchibol.co','DEF',5,'Diestro',0,'B','Daniel A']]
+    .map(([nombre,email,rol,dorsal,pie,admin,equipo,apodo],i)=>({id:'p'+i,nombre,email,rol,dorsal,pie,admin:!!admin,apodo:apodo||'',foto:'',tel:'',equipo}));
   const canchas=[{id:'c1',nombre:'Cancha 1ero de Mayo',direccion:'',formato:'5 vs 5',cupo:12,dia:1,hora:'19:00',valor:110000,llave:'',nequi:'3206545636',titular:'Harold',notas:'',mapa:'https://share.google/UzVYvrzZ0VZT8TJ5C'},
     {id:'c2',nombre:'La Bocana',direccion:'',formato:'7 vs 7',cupo:16,dia:3,hora:'19:00',valor:140000,llave:'',nequi:'3117837020',titular:'Monica Alexandra Campino Diaz',notas:'',mapa:'https://www.google.com/maps/search/?api=1&query=La%20Bocana%20Canchas%20de%20F%C3%BAtbol%20Cali'}];
   const all=P.map(p=>p.id),tm=id=>P.find(p=>p.id===id).equipo;
