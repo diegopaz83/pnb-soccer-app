@@ -874,7 +874,7 @@ function vPizarra(){
   const hero=`<section class="hero" style="min-height:230px"><img src="${IMG.guayos}" alt="" style="object-position:30% 45%"><div class="in">${topbar()}<h1 class="d" style="font-size:36px;margin-top:90px">ALINEACIÓN</h1><p style="margin:4px 0 0;color:#DCE3F2;font-size:14px">${m?esc(fShort(m.fecha))+' · '+esc(cancha(m).formato)+(m.estado==='finalizado'?' · así quedó':isAdmin()?' · arrastra o toca para acomodar':''):'Sin partidos'}</p>${m&&m.estado==='finalizado'?(()=>{const z=score(m);return`<p style="margin:6px 0 0;font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#111;border:1.5px solid #fff"></span>Negro <span class="d" style="font-size:22px">${z.N} – ${z.B}</span> Blanco<span style="width:12px;height:12px;border-radius:50%;background:#fff"></span></p>`})():''}</div></section>`;
   if(!m)return hero;
   boardM=m.id;
-  if(m.estado!=='finalizado'&&needsAuto(m)){autoBoard(m,S.players);save()}
+  if(m.estado!=='finalizado'){if(needsAuto(m)){autoBoard(m,S.players);save()}else if(fillField(m))save()}
   const b=m.board||{},inM=id=>m.convocados.includes(id);
   const on=Object.entries(b).filter(([id,v])=>v.x!=null&&inM(id));
   const bench=t=>Object.entries(b).filter(([id,v])=>v.x==null&&v.team===t&&inM(id)).map(([id])=>id);
@@ -897,7 +897,7 @@ function vPizarra(){
   return hero+chips+(fin?awards(m):'')+`<div class="pitch${old?' old':''}${isAdmin()&&!fin?' edit':''}" id="pitch"><img src="${IMG.cancha}" alt="Cancha">
     <span class="plabel" style="top:12px;background:#111;color:#fff">NEGRO · ${cnt('N')} JUG.</span><span class="plabel" style="bottom:12px;background:#fff;color:var(--navy)">BLANCO · ${cnt('B')} JUG.</span>
     ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}
-  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'Toca un jugador para sacarlo, meterlo o cambiarlo de equipo. También puedes arrastrarlo al cambio.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
+  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'En la cancha siempre van '+slotsFor(m).length+' por equipo. Toca un jugador para cambiarlo por uno del cambio o pasarlo de equipo.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
   <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:postOpen(m)?`<button class="btn navy" data-act="shr" data-k="result" data-id="${m.id}">Compartir tercer tiempo</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
 }
 
@@ -1066,8 +1066,8 @@ function sheetTok(id){if(S.matches.find(x=>x.id===boardM)?.estado==='finalizado'
   sheet(`<div style="display:flex;gap:12px;align-items:center">${av(p)}<div><h2 style="font-size:24px">${esc(p.nombre.toUpperCase())}</h2><div class="muted s">${TEAM[cur.team]} · ${on?'En cancha':'En el cambio'} · ${esc(ROL[p.rol])}${g?` · ${g} gol${g>1?'es':''}`:''}${p.invitado?' · Invitado':''}</div></div></div>
   ${isAdmin()&&m.estado!=='finalizado'?(()=>{const mates=Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===cur.team&&m.convocados.includes(k)&&(on?b.x==null:b.x!=null)).map(([k])=>k);
     const full=Object.entries(m.board).filter(([k,b])=>b.team===cur.team&&b.x!=null&&m.convocados.includes(k)).length>=slotsFor(m).length;
-    return`${mates.length?`<div class="fsec">${on?'Sale y entra':'Entra por'}</div><div class="swl">${mates.map(k=>`<button class="bchip ${cur.team}" data-act="swapin" data-id="${on?k:id}" data-out="${on?id:k}"><i>${esc(pl(k).dorsal||ini(pl(k).nombre))}</i>${esc(first(pl(k)))}</button>`).join('')}</div>`:''}
-    ${on?`<button class="btn gray" data-act="tosub" data-id="${id}">Mandar al cambio</button>`:full?'':`<button class="btn navy" data-act="toteam" data-id="${id}" data-v="${cur.team}">Meter a la cancha</button>`}
+    return`${mates.length?`<div class="fsec">${on?'Sale y entra por':'Entra por'}</div><div class="swl">${mates.map(k=>`<button class="bchip ${cur.team}" data-act="swapin" data-id="${on?k:id}" data-out="${on?id:k}"><i>${esc(pl(k).dorsal||ini(pl(k).nombre))}</i>${esc(first(pl(k)))}</button>`).join('')}</div>`:''}
+    ${on?'':full?'':`<button class="btn navy" data-act="toteam" data-id="${id}" data-v="${cur.team}">Meter a la cancha</button>`}
     <button class="btn tm ${other}" data-act="toteam" data-id="${id}" data-v="${other}">Pasar a ${TEAM[other]}</button>`})():''}`)}
 function sheetCancha(id){const c=S.canchas.find(x=>x.id===id)||{id:'',nombre:'',direccion:'',formato:'7 vs 7',valor:'',llave:'',nequi:'',titular:me().nombre,notas:''};
   const f=(k,l,ph='',ex='')=>`<label class="f">${l}<input class="i" id="c-${k}" type="text" value="${esc(c[k]||'')}" placeholder="${ph}" ${ex}></label>`;
@@ -1105,6 +1105,10 @@ function login(e){e=String(e||'').trim().toLowerCase();
   if((S.pend||[]).some(r=>r.contacto.toLowerCase()===e)){toast('Tu solicitud está pendiente. El admin te aprueba pronto.');return}
   toast('No estás registrado. Toca "¿Primera vez? Regístrate".')}
 function syncDraft(){if(!draft)return;['nombre','apodo','dorsal','tel'].forEach(k=>{const el=$('#f-'+k);if(el)draft[k]=el.value})}
+function fillField(m){let ch=false;const n=slotsFor(m).length;['N','B'].forEach(t=>{const ids=m.convocados.filter(id=>m.board[id]?.team===t);
+  let onf=ids.filter(id=>m.board[id].x!=null).length;const bn=ids.filter(id=>m.board[id].x==null);while(onf<n&&bn.length){placeIn(m,bn.shift(),t);onf++;ch=true}});return ch}
+function toBench(m,id){const t=m.board[id].team,sub=m.convocados.find(k=>k!==id&&m.board[k]?.team===t&&m.board[k].x==null);
+  if(!sub)return null;const o=m.board[id];m.board[sub]={team:t,x:o.x,y:o.y};m.board[id]={team:t};return sub}
 function placeIn(m,id,t){const used=new Set(Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===t&&b.x!=null).map(([k,b])=>Math.round(b.x)+','+Math.round(b.y)));
   const sl=slotsFor(m);for(let i=0;i<sl.length;i++){const xy=slotXY(m,t,i);if(!used.has(Math.round(xy.x)+','+Math.round(xy.y))){m.board[id]={team:t,...xy};return true}}
   const onTeam=Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===t&&b.x!=null).length;if(onTeam<sl.length){m.board[id]={team:t,...slotXY(m,t,onTeam)};return true}
@@ -1116,7 +1120,7 @@ function bindPitch(){const pitch=$('#pitch');if(!pitch)return;const adm=isAdmin(
     tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;if(edit){tk.setPointerCapture(e.pointerId);tk.classList.add('drag')}});
     tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect(),bc=$('#bcol');if(bc){const q=bc.getBoundingClientRect();bc.classList.toggle('hot',e.clientY>=q.top-10);tk.lastY=e.clientY}tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
     tk.addEventListener('pointerup',()=>{down=false;tk.classList.remove('drag');const m=S.matches.find(x=>x.id===boardM),id=tk.dataset.id;
-      const bc=$('#bcol');if(mv&&edit&&bc&&tk.lastY>=bc.getBoundingClientRect().top-10){m.board[id]={team:m.board[id].team};save();render();toast(first(pl(id))+' al cambio');return}
+      const bc=$('#bcol');if(mv&&edit&&bc&&tk.lastY>=bc.getBoundingClientRect().top-10){const sub=toBench(m,id);render();toast(sub?'Entra '+first(pl(sub))+', sale '+first(pl(id)):'No hay nadie en el cambio de '+TEAM[m.board[id].team]+' para entrar');if(sub)save();return}
       if(mv&&edit){const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()}});
     tk.addEventListener('click',()=>{if(mv)return;if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)});
     tk.addEventListener('pointercancel',()=>{down=false;tk.classList.remove('drag')})})}
@@ -1177,9 +1181,9 @@ document.addEventListener('click',async e=>{
     case'set':syncDraft();draft[t.dataset.k]=t.dataset.v;render();break;
     case'saveyo':{syncDraft();const i=S.players.findIndex(p=>p.id===me().id);S.players[i]={...S.players[i],...draft};save();render();toast('Ficha guardada');break}
     case'tok':sheetTok(id);break;
-    case'toteam':{const m=S.matches.find(x=>x.id===boardM),nt=t.dataset.v;if(teamOf(m,id)!==nt){const er=moveTeam(m,id,nt);if(er){toast(er);return}}const ok=placeIn(m,id,nt);save();close();render();toast(ok?first(pl(id))+' juega con '+TEAM[nt]:'Cancha llena: queda en el cambio de '+TEAM[nt]);break}
+    case'toteam':{const m=S.matches.find(x=>x.id===boardM),nt=t.dataset.v;if(teamOf(m,id)!==nt){const er=moveTeam(m,id,nt);if(er){toast(er);return}}const ok=placeIn(m,id,nt);fillField(m);save();close();render();toast(ok?first(pl(id))+' juega con '+TEAM[nt]:'Cancha llena: queda en el cambio de '+TEAM[nt]);break}
     case'swapin':{const m=S.matches.find(x=>x.id===boardM),out=t.dataset.out,o=m.board[out];m.board[id]={team:o.team,x:o.x,y:o.y};m.board[out]={team:o.team};save();close();render();toast('Entra '+first(pl(id))+', sale '+first(pl(out)));break}
-    case'tosub':{const m=S.matches.find(x=>x.id===boardM);m.board[id]={team:m.board[id].team};save();close();render();break}
+    case'tosub':{const m=S.matches.find(x=>x.id===boardM),sub=toBench(m,id);if(!sub){toast('No hay nadie en el cambio de '+TEAM[m.board[id].team]+' para entrar');return}save();close();render();toast('Entra '+first(pl(sub))+', sale '+first(pl(id)));break}
     case'pickb':boardM=id;render();break;
     case'bmode':{boardMode=t.dataset.v;const f=finished();boardM=boardMode==='hist'?(f[1]?.id||f[0]?.id):(upcoming().find(x=>x.estado==='cerrada')||f[0]||upcoming()[0])?.id;render();break}
     case'givep':case'givedirect':case'ungive':{if(a==='givedirect'&&!t.dataset.done){t.dataset.done='1';t.classList.add('picked');setTimeout(()=>t.click(),430);return}lastPop=t.dataset.id+t.dataset.k;setTimeout(()=>{lastPop=null},900);const m=S.matches.find(x=>x.id===boardM),y=me().id,P=post(m),V=P.votes[y]=P.votes[y]||{},v=V[id]=V[id]||{},k=t.dataset.k;
