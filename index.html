@@ -364,6 +364,7 @@ a.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;text-dec
 .trow.lift{opacity:.3}
 .trow.ghost{position:fixed;z-index:70;pointer-events:none;background:#14244A;border:1px solid #3DE0FF;border-radius:12px;padding:6px 8px;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:rotate(-2deg)}
 .pwrap{display:flex;gap:6px;margin:14px 12px 0}.pwrap .pitch{margin:0;flex:1;min-width:0}
+.tk.tgt .c,.bchip.tgt{box-shadow:0 0 0 4px #3DE0FF,0 0 18px #3DE0FF}.bchip.drag{position:relative;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .bstrip{margin:8px 12px 0;padding:10px 12px;border-radius:16px;background:#0F1D3D;border:1px dashed #2A3D6B;transition:.15s}.bstrip.hot{border-color:#3DE0FF;background:#123063}
 .bh{font-size:10px;font-weight:900;letter-spacing:2px;color:#93A4C8;margin-bottom:6px}
 .brow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}.brow .bt{width:54px;font-size:10px;font-weight:800;letter-spacing:1px;color:#C9D6F2}.brow .be{font-size:12px;color:#93A4C8}
@@ -897,7 +898,7 @@ function vPizarra(){
   return hero+chips+(fin?awards(m):'')+`<div class="pitch${old?' old':''}${isAdmin()&&!fin?' edit':''}" id="pitch"><img src="${IMG.cancha}" alt="Cancha">
     <span class="plabel" style="top:12px;background:#111;color:#fff">NEGRO · ${cnt('N')} JUG.</span><span class="plabel" style="bottom:12px;background:#fff;color:var(--navy)">BLANCO · ${cnt('B')} JUG.</span>
     ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}
-  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'En la cancha siempre van '+slotsFor(m).length+' por equipo. Toca un jugador para cambiarlo por uno del cambio o pasarlo de equipo.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
+  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'En la cancha siempre van '+slotsFor(m).length+' por equipo. Arrastra un jugador encima de otro para cambiarlos, o tócalo para ver opciones.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
   <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:postOpen(m)?`<button class="btn navy" data-act="shr" data-k="result" data-id="${m.id}">Compartir tercer tiempo</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
 }
 
@@ -1114,16 +1115,31 @@ function placeIn(m,id,t){const used=new Set(Object.entries(m.board).filter(([k,b
   const onTeam=Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===t&&b.x!=null).length;if(onTeam<sl.length){m.board[id]={team:t,...slotXY(m,t,onTeam)};return true}
   m.board[id]={team:t};return false}
 
+function swapP(m,a,b){const A=m.board[a],B=m.board[b],arq=()=>['N','B'].filter(t=>m.convocados.some(id=>m.board[id]?.team===t&&pl(id)?.rol==='ARQ'));
+  const before=arq();m.board[a]={...B};m.board[b]={...A};const after=arq();if(before.some(t=>!after.includes(t))){m.board[a]=A;m.board[b]=B;return 'Cada equipo debe quedar con al menos un arquero'}return null}
+const dropTarget=(x,y,self)=>{for(const el of document.elementsFromPoint(x,y)){if(self.contains(el))continue;const t=el.closest&&el.closest('#pitch .tk,#bcol .bchip');if(t&&t.dataset.id!==self.dataset.id)return t}return null};
+function doSwap(m,a,b){const er=swapP(m,a,b);if(er){toast(er);render();return}save();render();const A=m.board[a],B=m.board[b];
+  toast(A.team!==B.team?`${first(pl(a))} pasa a ${TEAM[A.team]}, ${first(pl(b))} a ${TEAM[B.team]}`:(A.x==null)!==(B.x==null)?`Entra ${first(pl(A.x!=null?a:b))}, sale ${first(pl(A.x!=null?b:a))}`:`${first(pl(a))} y ${first(pl(b))} cambian de puesto`)}
 function bindPitch(){const pitch=$('#pitch');if(!pitch)return;const adm=isAdmin(),bm=S.matches.find(x=>x.id===boardM),edit=adm&&bm&&bm.estado!=='finalizado';
-  document.querySelectorAll('#bcol .bchip').forEach(tk=>tk.addEventListener('click',()=>{if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)}));
+  const mark=t=>{document.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));if(t)t.classList.add('tgt')};
+  document.querySelectorAll('#bcol .bchip').forEach(tk=>{let sx,sy,mv=false,down=false;
+    if(edit){tk.style.touchAction='none';
+      tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;tk.setPointerCapture(e.pointerId)});
+      tk.addEventListener('pointermove',e=>{if(!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;tk.classList.add('drag');tk.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`;tk.style.zIndex=60;mark(dropTarget(e.clientX,e.clientY,tk))});
+      tk.addEventListener('pointerup',e=>{down=false;tk.classList.remove('drag');mark(null);if(!mv)return;const t=dropTarget(e.clientX,e.clientY,tk);tk.style.transform='';tk.style.zIndex='';if(t)doSwap(S.matches.find(x=>x.id===boardM),tk.dataset.id,t.dataset.id)});
+      tk.addEventListener('pointercancel',()=>{down=false;tk.style.transform='';mark(null)})}
+    tk.addEventListener('click',()=>{if(mv){mv=false;return}if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)})});
   pitch.querySelectorAll('.tk').forEach(tk=>{let sx,sy,mv=false,down=false;
     tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;if(edit){tk.setPointerCapture(e.pointerId);tk.classList.add('drag')}});
-    tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect(),bc=$('#bcol');if(bc){const q=bc.getBoundingClientRect();bc.classList.toggle('hot',e.clientY>=q.top-10);tk.lastY=e.clientY}tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
-    tk.addEventListener('pointerup',()=>{down=false;tk.classList.remove('drag');const m=S.matches.find(x=>x.id===boardM),id=tk.dataset.id;
-      const bc=$('#bcol');if(mv&&edit&&bc&&tk.lastY>=bc.getBoundingClientRect().top-10){const sub=toBench(m,id);render();toast(sub?'Entra '+first(pl(sub))+', sale '+first(pl(id)):'No hay nadie en el cambio de '+TEAM[m.board[id].team]+' para entrar');if(sub)save();return}
-      if(mv&&edit){const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()}});
+    tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect(),bc=$('#bcol');tk.lastX=e.clientX;tk.lastY=e.clientY;
+      const t=dropTarget(e.clientX,e.clientY,tk);mark(t);if(bc){const q=bc.getBoundingClientRect();bc.classList.toggle('hot',!t&&e.clientY>=q.top-10)}
+      tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
+    tk.addEventListener('pointerup',e=>{down=false;tk.classList.remove('drag');mark(null);const m=S.matches.find(x=>x.id===boardM),id=tk.dataset.id;if(!mv||!edit)return;
+      const t=dropTarget(e.clientX,e.clientY,tk);if(t){doSwap(m,id,t.dataset.id);return}
+      const bc=$('#bcol');if(bc&&tk.lastY>=bc.getBoundingClientRect().top-10){const sub=toBench(m,id);render();toast(sub?'Entra '+first(pl(sub))+', sale '+first(pl(id)):'No hay nadie en el cambio de '+TEAM[m.board[id].team]+' para entrar');if(sub)save();return}
+      const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()});
     tk.addEventListener('click',()=>{if(mv)return;if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)});
-    tk.addEventListener('pointercancel',()=>{down=false;tk.classList.remove('drag')})})}
+    tk.addEventListener('pointercancel',()=>{down=false;tk.classList.remove('drag');mark(null)})})}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
