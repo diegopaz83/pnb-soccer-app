@@ -364,6 +364,14 @@ a.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;text-dec
 .trow.lift{opacity:.3}
 .trow.ghost{position:fixed;z-index:70;pointer-events:none;background:#14244A;border:1px solid #3DE0FF;border-radius:12px;padding:6px 8px;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:rotate(-2deg)}
 .pwrap{display:flex;gap:6px;margin:14px 12px 0}.pwrap .pitch{margin:0;flex:1;min-width:0}
+.bstrip{margin:8px 12px 0;padding:10px 12px;border-radius:16px;background:#0F1D3D;border:1px dashed #2A3D6B;transition:.15s}.bstrip.hot{border-color:#3DE0FF;background:#123063}
+.bh{font-size:10px;font-weight:900;letter-spacing:2px;color:#93A4C8;margin-bottom:6px}
+.brow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0}.brow .bt{width:54px;font-size:10px;font-weight:800;letter-spacing:1px;color:#C9D6F2}.brow .be{font-size:12px;color:#93A4C8}
+.bchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;font-weight:700;font-size:12px;min-height:30px;border:1px solid #2A3D6B;background:#14244A;color:#F2F6FF}
+.bchip i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;border:1.5px solid #3DE0FF}
+.bchip.N i{background:#111;color:#fff}.bchip.B i{background:#fff;color:#0B1736}.bchip .gm{display:inline-flex;align-items:center;gap:2px;font-size:11px}.bchip .gm svg{width:14px;height:14px}
+.swl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.swl .bchip{min-height:40px;font-size:14px;padding-right:14px}.swl .bchip i{width:32px;height:32px}
+.btn.tm.N{background:#111;color:#fff;border:1.5px solid #fff}.btn.tm.B{background:#fff;color:#0B1736}
 .bcol{flex:none;width:66px;display:flex;flex-direction:column;justify-content:space-between;padding:4px 0}
 .bgrp{display:flex;flex-direction:column;align-items:center;gap:12px}.bgrp .bt{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#93A4C8}
 .tk.bs{position:relative;margin:0;left:auto;top:auto;width:66px}.tk.bs span{max-width:64px;overflow:hidden;text-overflow:ellipsis}
@@ -619,9 +627,8 @@ function showCall(){const el=$('#call'),y0=me(),up=y0&&S.matches.find(x=>x.estad
   <div class="cbtn"><button class="no" data-act="callno" data-m="${m.id}">No</button><button class="si" data-act="callsi" data-m="${m.id}">${full?'Anótame en espera':'Sí, voy'}</button></div></div></div>`}
 function needsAuto(m){const b=m.board||{},n=slotsFor(m).length;
   for(const t of['N','B']){const ids=m.convocados.filter(id=>(b[id]?.team||pl(id)?.equipo||'N')===t),onf=ids.filter(id=>b[id]?.x!=null);
-    if(ids.some(id=>!b[id]))return true;if(onf.length<Math.min(n,ids.length)||onf.length>n)return true;
-    if(onf.some(id=>(t==='N')!==(b[id].y<50)))return true;
-    const arq=ids.filter(id=>pl(id)?.rol==='ARQ');if(arq.length&&!arq.some(id=>{const s0=slotXY(m,t,0);return b[id]?.x!=null&&Math.abs(b[id].x-s0.x)<3&&Math.abs(b[id].y-s0.y)<3}))return true}
+    if(ids.some(id=>!b[id]))return true;if(onf.length>n)return true;
+    if(onf.some(id=>(t==='N')!==(b[id].y<50)))return true}
   return Object.keys(b).some(id=>!m.convocados.includes(id))}
 function bindTeams(){const box=$('#teams');if(!box)return;const m=curM();
   box.querySelectorAll('.trow.dr .hdl').forEach(h=>{h.addEventListener('pointerdown',e=>{e.preventDefault();const row=h.closest('.trow'),id=row.dataset.drag,r=row.getBoundingClientRect();
@@ -875,11 +882,13 @@ function vPizarra(){
   const old=fin&&!postOpen(m);
   const tokH=(id,v,cls='')=>{const p=pl(id);if(!p)return'';const f=img(p.foto),g=gcount(id);return`<div class="tk ${v.team}${cls}${postOpen(m)&&me()&&me().id===id?' me':''}${postOpen(m)&&me()&&ratedBy(m,me().id).includes(id)?' rated':''}" data-id="${id}" ${v.x!=null?`style="left:${v.x}%;top:${v.y}%"`:''}><div class="c">${f?`<img src="${f}" alt="">`:esc(p.dorsal||ini(p.nombre))}</div>${g?`<b class="goalb">${BALL}${g>1?`<i>${g}</i>`:''}</b>`:''}<span>${esc(first(p))}</span>${(()=>{const r=rc(id),g=topTag(r.good),b2=topTag(r.bad);return (g?`<em class="rt${lastPop===id+'good'?' pop':''}" style="background:#3DE0FF;color:#04121F;display:flex;align-items:center;gap:3px">${ticon(g[0],11)}${esc(g[0])}</em>`:'')+(b2?`<em class="rt${lastPop===id+'bad'?' pop':''}" style="background:#FFB547;color:#1F1405;display:flex;align-items:center;gap:3px">${ticon(b2[0],11)}${esc(b2[0])}</em>`:'')})()}</div>`};
   const bN=bench('N'),bB=bench('B'),hasB=bN.length||bB.length;
-  const bcol=hasB?`<div class="bcol" id="bcol"><div class="bgrp N"><span class="bt">CAMBIO</span>${bN.map(id=>tokH(id,{team:'N'},' bs')).join('')}</div><div class="bgrp B">${bB.map(id=>tokH(id,{team:'B'},' bs')).join('')}<span class="bt">CAMBIO</span></div></div>`:'';
-  return hero+chips+(fin?awards(m):'')+`<div class="pwrap${hasB?' wb':''}"><div class="pitch${old?' old':''}${isAdmin()&&!fin?' edit':''}" id="pitch"><img src="${IMG.cancha}" alt="Cancha">
+  const edt=isAdmin()&&!fin,chip=(id,t)=>{const p=pl(id),g=gcount(id);return`<button class="bchip ${t}" data-id="${id}"><i>${esc(p.dorsal||ini(p.nombre))}</i>${esc(first(p))}${g?`<b class="gm">${BALL}${g>1?g:''}</b>`:''}</button>`};
+  const brow=(t,ids)=>`<div class="brow"><span class="bt">${TEAM[t].toUpperCase()}</span>${ids.length?ids.map(id=>chip(id,t)).join(''):`<span class="be">${edt?'Nadie. Arrastra aquí o toca un jugador':'Nadie'}</span>`}</div>`;
+  const bcol=hasB||edt?`<div class="bstrip" id="bcol"><div class="bh">CAMBIO</div>${brow('N',bN)}${brow('B',bB)}</div>`:'';
+  return hero+chips+(fin?awards(m):'')+`<div class="pitch${old?' old':''}${isAdmin()&&!fin?' edit':''}" id="pitch"><img src="${IMG.cancha}" alt="Cancha">
     <span class="plabel" style="top:12px;background:#111;color:#fff">NEGRO · ${cnt('N')} JUG.</span><span class="plabel" style="bottom:12px;background:#fff;color:var(--navy)">BLANCO · ${cnt('B')} JUG.</span>
-    ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}</div>
-  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):'Al lado de la cancha está el cambio de cada equipo. La alineación se acomoda sola según las posiciones.'}</p>
+    ${on.map(([id,v])=>tokH(id,v)).join('')}</div>${bcol}
+  <p class="muted xs" style="margin:8px 16px 0">${fin?(postOpen(m)?'Toca a cualquier jugador, también a los del cambio, para ponerle una etiqueta.':'Así quedó el partido.'):(isAdmin()?'Toca un jugador para sacarlo, meterlo o cambiarlo de equipo. También puedes arrastrarlo al cambio.':'Debajo de la cancha está el cambio de cada equipo.')}</p>
   <div style="padding:0 16px;display:grid;gap:0">${!fin?`<button class="btn navy" data-act="shr" data-k="board" data-id="${m.id}">Compartir alineación</button>`:postOpen(m)?`<button class="btn navy" data-act="shr" data-k="result" data-id="${m.id}">Compartir tercer tiempo</button>`:''}${isAdmin()&&!fin?`<button class="btn link" data-act="auto">Volver a alinear por posición</button>`:''}</div>`;
 }
 
@@ -1014,7 +1023,11 @@ function galGo(d){const tr=$('#galTr');if(!tr)return;const n=tr.children.length;
 function sheetTok(id){if(S.matches.find(x=>x.id===boardM)?.estado==='finalizado'){sheetPost(id);return}const m=S.matches.find(x=>x.id===boardM),p=pl(id),cur=m.board?.[id]||{team:p.equipo||'N'},other=cur.team==='N'?'B':'N',on=cur.x!=null;
   const g=m.goals.filter(x=>x.playerId===id).length;
   sheet(`<div style="display:flex;gap:12px;align-items:center">${av(p)}<div><h2 style="font-size:24px">${esc(p.nombre.toUpperCase())}</h2><div class="muted s">${TEAM[cur.team]} · ${on?'En cancha':'En el cambio'} · ${esc(ROL[p.rol])}${g?` · ${g} gol${g>1?'es':''}`:''}${p.invitado?' · Invitado':''}</div></div></div>
-  ${isAdmin()&&m.estado!=='finalizado'?`${on?`<button class="btn gray" data-act="tosub" data-id="${id}">Mandar al cambio</button>`:`<button class="btn navy" data-act="toteam" data-id="${id}" data-v="${cur.team}">Alinear en ${TEAM[cur.team]}</button>`}<button class="btn link" data-act="toteam" data-id="${id}" data-v="${other}">Pasar a ${TEAM[other]}</button>`:''}`)}
+  ${isAdmin()&&m.estado!=='finalizado'?(()=>{const mates=Object.entries(m.board).filter(([k,b])=>k!==id&&b.team===cur.team&&m.convocados.includes(k)&&(on?b.x==null:b.x!=null)).map(([k])=>k);
+    const full=Object.entries(m.board).filter(([k,b])=>b.team===cur.team&&b.x!=null&&m.convocados.includes(k)).length>=slotsFor(m).length;
+    return`${mates.length?`<div class="fsec">${on?'Sale y entra':'Entra por'}</div><div class="swl">${mates.map(k=>`<button class="bchip ${cur.team}" data-act="swapin" data-id="${on?k:id}" data-out="${on?id:k}"><i>${esc(pl(k).dorsal||ini(pl(k).nombre))}</i>${esc(first(pl(k)))}</button>`).join('')}</div>`:''}
+    ${on?`<button class="btn gray" data-act="tosub" data-id="${id}">Mandar al cambio</button>`:full?'':`<button class="btn navy" data-act="toteam" data-id="${id}" data-v="${cur.team}">Meter a la cancha</button>`}
+    <button class="btn tm ${other}" data-act="toteam" data-id="${id}" data-v="${other}">Pasar a ${TEAM[other]}</button>`})():''}`)}
 function sheetCancha(id){const c=S.canchas.find(x=>x.id===id)||{id:'',nombre:'',direccion:'',formato:'7 vs 7',valor:'',llave:'',nequi:'',titular:me().nombre,notas:''};
   const f=(k,l,ph='',ex='')=>`<label class="f">${l}<input class="i" id="c-${k}" type="text" value="${esc(c[k]||'')}" placeholder="${ph}" ${ex}></label>`;
   sheet(`<h2>${id?'EDITAR':'NUEVA'} CANCHA</h2>
@@ -1054,11 +1067,12 @@ function placeIn(m,id,t){const used=new Set(Object.entries(m.board).filter(([k,b
   m.board[id]={team:t};return false}
 
 function bindPitch(){const pitch=$('#pitch');if(!pitch)return;const adm=isAdmin(),bm=S.matches.find(x=>x.id===boardM),edit=adm&&bm&&bm.estado!=='finalizado';
-  document.querySelectorAll('#bcol .tk').forEach(tk=>tk.addEventListener('click',()=>{if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)}));
+  document.querySelectorAll('#bcol .bchip').forEach(tk=>tk.addEventListener('click',()=>{if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)}));
   pitch.querySelectorAll('.tk').forEach(tk=>{let sx,sy,mv=false,down=false;
     tk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false;down=true;if(edit){tk.setPointerCapture(e.pointerId);tk.classList.add('drag')}});
-    tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect();tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
+    tk.addEventListener('pointermove',e=>{if(!edit||!down)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)mv=true;if(!mv)return;const r=pitch.getBoundingClientRect(),bc=$('#bcol');if(bc){const q=bc.getBoundingClientRect();bc.classList.toggle('hot',e.clientY>=q.top-10);tk.lastY=e.clientY}tk.style.left=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100))+'%';tk.style.top=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100))+'%'});
     tk.addEventListener('pointerup',()=>{down=false;tk.classList.remove('drag');const m=S.matches.find(x=>x.id===boardM),id=tk.dataset.id;
+      const bc=$('#bcol');if(mv&&edit&&bc&&tk.lastY>=bc.getBoundingClientRect().top-10){m.board[id]={team:m.board[id].team};save();render();toast(first(pl(id))+' al cambio');return}
       if(mv&&edit){const b=m.board[id];b.x=parseFloat(tk.style.left);b.y=parseFloat(tk.style.top);const nt=b.y<50?'N':'B';if(nt!==b.team){b.team=nt;save();render()}else save()}});
     tk.addEventListener('click',()=>{if(mv)return;if(tk.classList.contains('me')){toast('Eres tú: no te puedes calificar');return}sheetTok(tk.dataset.id)});
     tk.addEventListener('pointercancel',()=>{down=false;tk.classList.remove('drag')})})}
@@ -1119,7 +1133,8 @@ document.addEventListener('click',async e=>{
     case'set':syncDraft();draft[t.dataset.k]=t.dataset.v;render();break;
     case'saveyo':{syncDraft();const i=S.players.findIndex(p=>p.id===me().id);S.players[i]={...S.players[i],...draft};save();render();toast('Ficha guardada');break}
     case'tok':sheetTok(id);break;
-    case'toteam':{const m=S.matches.find(x=>x.id===boardM);const ok=placeIn(m,id,t.dataset.v);save();close();render();if(!ok)toast('Cancha llena: queda en el cambio de '+TEAM[t.dataset.v]);break}
+    case'toteam':{const m=S.matches.find(x=>x.id===boardM),nt=t.dataset.v;if(teamOf(m,id)!==nt){const er=moveTeam(m,id,nt);if(er){toast(er);return}}const ok=placeIn(m,id,nt);save();close();render();toast(ok?first(pl(id))+' juega con '+TEAM[nt]:'Cancha llena: queda en el cambio de '+TEAM[nt]);break}
+    case'swapin':{const m=S.matches.find(x=>x.id===boardM),out=t.dataset.out,o=m.board[out];m.board[id]={team:o.team,x:o.x,y:o.y};m.board[out]={team:o.team};save();close();render();toast('Entra '+first(pl(id))+', sale '+first(pl(out)));break}
     case'tosub':{const m=S.matches.find(x=>x.id===boardM);m.board[id]={team:m.board[id].team};save();close();render();break}
     case'pickb':boardM=id;render();break;
     case'bmode':{boardMode=t.dataset.v;const f=finished();boardM=boardMode==='hist'?(f[1]?.id||f[0]?.id):(upcoming().find(x=>x.estado==='cerrada')||f[0]||upcoming()[0])?.id;render();break}
