@@ -965,7 +965,7 @@ function vAdmin(){
 
 function renderLanding(){
   const ps=S.players.filter(p=>!p.invitado);
-  $('#app').innerHTML=`<div class="app land" style="padding-bottom:0"><section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:35% 45%"><div class="in">${crest(120)}<p style="margin:8px 0 0;color:#DCE3F2;max-width:300px">Lunes y miércoles de fútbol. Confirma, paga y mira cómo va el torneo.</p></div></section>
+  $('#app').innerHTML=`<div class="app land" style="padding-bottom:0"><section class="hero"><img src="${IMG.esquina}" alt="" style="object-position:35% 45%"><div class="in">${crest(120)}<span class="tag ok" style="display:inline-block;margin-top:4px">Versión 1.0</span><p style="margin:8px 0 0;color:#DCE3F2;max-width:300px">Lunes y miércoles de fútbol. Confirma, paga y mira cómo va el torneo.</p></div></section>
   <div style="background:var(--bg);border-radius:28px 28px 0 0;padding:22px 18px 28px">
   ${landStep==='join'?`<button class="back" data-act="land" data-v="">‹ Volver</button><b style="display:block;font-size:20px" class="d">ÚNETE AL GRUPO</b>
     <p class="muted s" style="margin:4px 0 0">Te registras y el admin te aprueba. Después entras con la misma cuenta.</p>
